@@ -16,6 +16,7 @@
     "clsx": "^2.1.1",
     "google-tts-api": "^2.0.2",
     "lucide-react": "^1.11.0",
+    "msedge-tts": "^2.1.1",
     "next": "16.2.4",
     "radix-ui": "^1.4.3",
     "react": "19.2.4",

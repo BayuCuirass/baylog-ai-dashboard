@@ -10,7 +10,6 @@ export async function POST(req: Request) {
 
     if (!file) return NextResponse.json({ error: 'File video tidak ditemukan' }, { status: 400 });
 
-    // Ubah video jadi format yang bisa ditonton Gemini
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     const base64Data = buffer.toString('base64');
@@ -18,31 +17,33 @@ export async function POST(req: Request) {
     const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
     const prompt = `
-Kamu adalah Asisten Editor Video Profesional.
-Tonton dan dengarkan klip video ini. Fokus pada makna, emosi, dan kata-kata yang diucapkan.
-Tugasmu: Berikan 4 rekomendasi kata kunci (keyword) visual Pexels dalam bahasa Inggris yang SANGAT COCOK dijadikan B-Roll (mentahan) untuk mengiringi omongan di video ini.
-Ingat, visualnya harus sinematik dan mewakili perasaan dari omongan tersebut.
+Kamu adalah Visual Director & Edu-Video Specialist.
+Tonton dan dengarkan klip video/audio pembelajaran ini secara seksama.
+Tugasmu: Berikan 4 rekomendasi kata kunci (keyword) visual Pexels dalam Bahasa Inggris yang SANGAT RELEVAN, SINEMATIK, dan EDUKATIF untuk menggambarkan konsep, metafora visual, atau aksi ilmiah/teknologi yang sedang dibicarakan dalam video.
 
-STRUKTUR KONTEN JSON (WAJIB SESUAI FORMAT INI):
+Contoh keyword bagus:
+- "abstract brain neural connections glowing"
+- "macro laboratory microscope reaction"
+- "vintage astronomy telescope stargazing"
+- "data visualization digital graph hud"
+
+STRUKTUR JSON WAJIB (JANGAN ADA TEKS LAIN):
 {
   "keywords": [
-    "keyword inggris 1",
-    "keyword inggris 2",
-    "keyword inggris 3",
-    "keyword inggris 4"
+    "keyword english 1",
+    "keyword english 2",
+    "keyword english 3",
+    "keyword english 4"
   ]
 }
 `;
 
-    // Kirim prompt dan file video sekaligus ke Gemini
     const result = await model.generateContent([
       prompt,
       { inlineData: { data: base64Data, mimeType: file.type } }
     ]);
 
     const rawText = result.response.text();
-    
-    // Penangkap JSON anti-error
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error("Gemini gagal mengembalikan JSON.");
     
@@ -50,6 +51,6 @@ STRUKTUR KONTEN JSON (WAJIB SESUAI FORMAT INI):
 
   } catch (error) {
     console.error("Analyze Clip Error:", error);
-    return NextResponse.json({ error: 'Gagal menganalisa klip' }, { status: 500 });
+    return NextResponse.json({ error: 'Gagal menganalisa klip materi' }, { status: 500 });
   }
 }

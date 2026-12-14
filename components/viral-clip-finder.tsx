@@ -1,26 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { cutVideoClips, CutResult } from "@/lib/ffmpeg-cutter";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface ClipMoment {
-  timestamp: string;
+  timestamp: string; // "mm:ss - mm:ss", asli dari hasil nonton video, bukan tebakan
   title: string;
   viralScore: number;
   category: "reaction" | "highlight" | "funny" | "emotional" | "educational" | "plot-twist";
   why: string;
   capcutEdits: string[];
+  caption: string; // caption siap posting, ga alay
   hashtags: string[];
-  estimatedViews: string;
 }
 
 interface AnalysisResult {
-  videoTitle: string;
-  platform: string;
-  totalDuration: string;
-  moments: ClipMoment[];
   overallStrategy: string;
+  moments: ClipMoment[];
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -36,53 +34,11 @@ const CATEGORY_CONFIG: Record<ClipMoment["category"], { label: string; color: st
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function detectPlatform(url: string): string {
-  if (url.includes("youtube") || url.includes("youtu.be")) return "YouTube";
-  if (url.includes("tiktok")) return "TikTok";
-  if (url.includes("twitch")) return "Twitch";
-  if (url.includes("instagram")) return "Instagram";
-  return "Video Platform";
-}
-
-function buildPrompt(videoUrl: string, platform: string, context: string): string {
-  return `Kamu adalah AI spesialis viral content creator TikTok Indonesia yang ahli di strategi MotionClip (clip video live/konten lalu diedit dengan CapCut buat monetisasi dari views).
-
-Konteks creator: Baybo13 di TikTok, konten edukasi, target cuan dari MotionClip.
-
-Video URL: ${videoUrl}
-Platform: ${platform}
-Context tambahan dari user: ${context || "tidak ada"}
-
-Karena kamu tidak bisa akses video langsung, kamu perlu menganalisis berdasarkan URL dan konteks, lalu simulasikan 5-7 momen yang paling berpotensi viral berdasarkan pola umum konten ${platform} yang sering clip-able.
-
-Respond HANYA dengan JSON valid ini (tanpa markdown, tanpa penjelasan diluar JSON):
-{
-  "videoTitle": "judul video/stream yang diprediksi dari URL",
-  "platform": "${platform}",
-  "totalDuration": "estimasi durasi",
-  "overallStrategy": "strategi keseluruhan dalam 2-3 kalimat untuk konten edukasi di TikTok MotionClip",
-  "moments": [
-    {
-      "timestamp": "00:00 - 00:30",
-      "title": "Nama momen singkat",
-      "viralScore": 87,
-      "category": "reaction",
-      "why": "Alasan kenapa momen ini berpotensi viral (spesifik, langsung ke poin)",
-      "capcutEdits": [
-        "Edit spesifik 1 di CapCut",
-        "Edit spesifik 2 di CapCut",
-        "Edit spesifik 3 di CapCut"
-      ],
-      "hashtags": ["#hashtag1", "#hashtag2", "#hashtag3"],
-      "estimatedViews": "10K-50K"
-    }
-  ]
-}
-
-Category harus salah satu dari: reaction, highlight, funny, emotional, educational, plot-twist
-viralScore antara 60-99
-Fokus pada momen yang cocok untuk format 15-60 detik TikTok MotionClip.
-Berikan edit CapCut yang SANGAT SPESIFIK: nama fitur, efek, text style, sound yang exact.`;
+function formatDuration(totalSeconds: number): string {
+  if (!totalSeconds || isNaN(totalSeconds)) return "-";
+  const m = Math.floor(totalSeconds / 60);
+  const s = Math.floor(totalSeconds % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 // ─── Sub Components ───────────────────────────────────────────────────────────
@@ -102,7 +58,17 @@ function ScoreBar({ score }: { score: number }) {
   );
 }
 
-function ClipCard({ moment, index }: { moment: ClipMoment; index: number }) {
+function ClipCard({
+  moment,
+  index,
+  cutResult,
+  onDownload,
+}: {
+  moment: ClipMoment;
+  index: number;
+  cutResult?: CutResult;
+  onDownload: (clip: CutResult, index: number) => void;
+}) {
   const [expanded, setExpanded] = useState(false);
   const cat = CATEGORY_CONFIG[moment.category];
 
@@ -133,21 +99,45 @@ function ClipCard({ moment, index }: { moment: ClipMoment; index: number }) {
               <h3 className="font-bold text-white text-sm leading-tight">{moment.title}</h3>
             </div>
           </div>
-          <div className="text-right shrink-0">
-            <div className="text-xs text-white/40 mb-1">est. views</div>
-            <div className="text-sm font-bold text-white">{moment.estimatedViews}</div>
-          </div>
         </div>
 
         <div className="mt-3">
           <div className="flex justify-between text-xs text-white/50 mb-1">
-            <span>Viral Score</span>
+            <span>Prioritas Cut</span>
             <span>{moment.viralScore}/100</span>
           </div>
           <ScoreBar score={moment.viralScore} />
         </div>
 
         <p className="mt-3 text-sm text-white/70 leading-relaxed">{moment.why}</p>
+
+        {/* Preview hasil potongan asli */}
+        {cutResult && (
+          <div className="mt-4 rounded-xl border border-white/10 bg-black/40 p-3 flex items-center gap-3">
+            {cutResult.ok ? (
+              <>
+                <video src={cutResult.url} className="w-24 h-16 object-cover rounded-lg border border-white/10" muted controls />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-white/80">Clip siap dipakai</p>
+                  <p className="text-[11px] text-white/40 truncate">{moment.timestamp}</p>
+                </div>
+                <button
+                  onClick={() => onDownload(cutResult, index)}
+                  className="text-xs font-bold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0"
+                >
+                  ⬇ Download
+                </button>
+              </>
+            ) : (
+              <p className="text-xs text-red-400">Gagal motong: {cutResult.error}</p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-4 rounded-xl p-3 border border-white/10 bg-white/[0.03]">
+          <p className="text-[11px] font-semibold text-white/40 uppercase tracking-wider mb-1">Caption Siap Posting</p>
+          <p className="text-sm text-white/80">{moment.caption}</p>
+        </div>
       </div>
 
       <button
@@ -198,82 +188,70 @@ function ClipCard({ moment, index }: { moment: ClipMoment; index: number }) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function ViralClipFinder() {
-  const [videoUrl, setVideoUrl] = useState("");
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const [context, setContext] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingStep, setLoadingStep] = useState(0);
 
+  const [isCutting, setIsCutting] = useState(false);
+  const [cutProgress, setCutProgress] = useState("");
+  const [cutClips, setCutClips] = useState<CutResult[]>([]);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const LOADING_STEPS = [
-    "Membaca link video...",
-    "Menganalisis pola konten viral...",
-    "Mengidentifikasi momen clip-able...",
-    "Menyusun tutorial CapCut...",
+    "Nonton videonya dari awal...",
+    "Dengerin audio & konteksnya...",
+    "Nyari momen yang worth diclip...",
+    "Nyusun tutorial CapCut...",
     "Hampir selesai...",
   ];
 
+  function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setVideoFile(file);
+    setVideoPreview(URL.createObjectURL(file));
+    setVideoDuration(null);
+    setResult(null);
+    setError(null);
+    setCutClips([]);
+  }
+
   async function analyze() {
-    if (!videoUrl.trim()) return;
+    if (!videoFile) return;
 
     setIsLoading(true);
     setResult(null);
     setError(null);
+    setCutClips([]);
     setLoadingStep(0);
 
     const stepInterval = setInterval(() => {
       setLoadingStep((s) => Math.min(s + 1, LOADING_STEPS.length - 1));
-    }, 1800);
+    }, 2200);
 
     try {
-      const platform = detectPlatform(videoUrl);
-      const userPrompt = buildPrompt(videoUrl, platform, context);
+      const formData = new FormData();
+      formData.append("file", videoFile);
+      formData.append("context", context);
 
-      // ✅ Hit API route Next.js — bukan Anthropic langsung
-      // Browser tidak bisa fetch api.anthropic.com (CORS + API key expose)
       const response = await fetch("/api/viral-clip", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [{ role: "user", content: userPrompt }],
-        }),
+        body: formData,
       });
 
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData?.error ?? `Server error ${response.status}`);
-      }
-
       const data = await response.json();
-
-      // Kalau server return error (mis. JSON invalid dari Gemini)
       if (data.error) throw new Error(data.error);
-
-      const rawText: string =
-        data.content?.find((c: { type: string }) => c.type === "text")?.text ?? "";
-
-      if (!rawText) throw new Error("Response kosong dari model.");
-
-      // Strip markdown fence kalau masih ada
-      const clean = rawText
-        .replace(/^```json\s*/i, "")
-        .replace(/^```\s*/i, "")
-        .replace(/\s*```$/i, "")
-        .trim();
-
-      let parsed: AnalysisResult;
-      try {
-        parsed = JSON.parse(clean);
-      } catch {
-        // Tampilkan 200 karakter pertama buat debug
-        throw new Error(`JSON tidak valid dari model. Preview: ${clean.slice(0, 200)}...`);
-      }
-
-      if (!parsed.moments || !Array.isArray(parsed.moments)) {
+      if (!data.moments || !Array.isArray(data.moments)) {
         throw new Error("Format response tidak sesuai. Coba lagi.");
       }
 
-      setResult(parsed);
+      setResult(data as AnalysisResult);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Terjadi error tidak dikenal";
       setError(`Gagal menganalisis: ${msg}`);
@@ -286,6 +264,36 @@ export default function ViralClipFinder() {
   const sortedMoments = result?.moments
     ? [...result.moments].sort((a, b) => b.viralScore - a.viralScore)
     : [];
+
+  async function handleCutAll() {
+    if (!videoFile || sortedMoments.length === 0) return;
+    setIsCutting(true);
+    setCutProgress("Memulai...");
+    setCutClips([]);
+    try {
+      const mapped = sortedMoments.map((m) => ({
+        timestamp: m.timestamp,
+        why: m.why,
+        overlay_text: m.title,
+      }));
+      const results = await cutVideoClips(videoFile, mapped, (msg) => setCutProgress(msg));
+      setCutClips(results);
+    } catch (err) {
+      alert("Gagal motong video. Coba pakai file MP4 yang lebih kecil ukurannya.");
+    } finally {
+      setIsCutting(false);
+      setCutProgress("");
+    }
+  }
+
+  function handleDownloadClip(clip: CutResult, index: number) {
+    const a = document.createElement("a");
+    a.href = clip.url;
+    a.download = `viral_clip_${index + 1}.mp4`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
 
   return (
     <div
@@ -312,33 +320,44 @@ export default function ViralClipFinder() {
             <span style={{ color: "#FF6B6B" }}> Finder</span>
           </h1>
           <p className="text-white/50 text-sm">
-            Paste link video live — AI cariin momen paling potensial buat MotionClip TikTok kamu
+            Upload video mentahan — AI nonton sampai habis, cariin momen paling worth diclip, terus langsung dipotongin buat lo. Gak perlu nonton full lagi.
           </p>
         </div>
 
-        {/* Input Form */}
+        {/* Upload */}
         <div
           className="rounded-2xl p-5 mb-6 border"
           style={{ borderColor: "rgba(255,107,107,0.2)", backgroundColor: "rgba(255,255,255,0.03)" }}
         >
           <div className="space-y-4">
-            <div>
-              <label className="text-xs font-semibold text-white/50 uppercase tracking-wider block mb-2">
-                Link Video / Live
-              </label>
-              <input
-                type="url"
-                value={videoUrl}
-                onChange={(e) => setVideoUrl(e.target.value)}
-                placeholder="https://youtube.com/watch?v=... atau https://tiktok.com/..."
-                className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-white/30 outline-none transition-all"
-                style={{
-                  backgroundColor: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                }}
-                onKeyDown={(e) => e.key === "Enter" && analyze()}
-              />
-            </div>
+            {!videoPreview ? (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
+                style={{ borderColor: "rgba(255,107,107,0.35)", backgroundColor: "rgba(255,107,107,0.04)" }}
+              >
+                <input type="file" accept="video/mp4,video/quicktime" className="hidden" ref={fileInputRef} onChange={handleFileSelect} />
+                <span className="text-4xl mb-3">🎬</span>
+                <p className="text-sm font-bold text-white/80">Drop video mentahan di sini</p>
+                <p className="text-xs text-white/40 mt-1">AI beneran nonton isi videonya, bukan nebak dari judul</p>
+              </div>
+            ) : (
+              <div className="rounded-xl overflow-hidden border border-white/10 bg-black">
+                <video
+                  src={videoPreview}
+                  controls
+                  className="w-full max-h-[260px]"
+                  onLoadedMetadata={(e) => setVideoDuration((e.target as HTMLVideoElement).duration)}
+                />
+                <div className="flex items-center justify-between px-3 py-2 bg-white/[0.03] text-xs text-white/50">
+                  <span className="truncate">{videoFile?.name} {videoDuration ? `· ${formatDuration(videoDuration)}` : ""}</span>
+                  <button onClick={() => fileInputRef.current?.click()} className="text-white/70 hover:text-white font-semibold shrink-0 ml-2">
+                    Ganti video
+                  </button>
+                  <input type="file" accept="video/mp4,video/quicktime" className="hidden" ref={fileInputRef} onChange={handleFileSelect} />
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="text-xs font-semibold text-white/50 uppercase tracking-wider block mb-2">
@@ -348,23 +367,18 @@ export default function ViralClipFinder() {
                 type="text"
                 value={context}
                 onChange={(e) => setContext(e.target.value)}
-                placeholder="cth: video gaming, podcast berita, drama live, tutorial masak..."
+                placeholder="cth: konten edukasi santai, fokus ke reaksi kaget, gaya kayak clip Baybo13..."
                 className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-white/30 outline-none"
-                style={{
-                  backgroundColor: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                }}
+                style={{ backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}
               />
             </div>
 
             <button
               onClick={analyze}
-              disabled={isLoading || !videoUrl.trim()}
+              disabled={isLoading || !videoFile}
               className="w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
-                background: isLoading
-                  ? "rgba(255,107,107,0.3)"
-                  : "linear-gradient(135deg, #FF6B6B, #FF9F1C)",
+                background: isLoading ? "rgba(255,107,107,0.3)" : "linear-gradient(135deg, #FF6B6B, #FF9F1C)",
                 color: "#fff",
                 boxShadow: isLoading ? "none" : "0 4px 24px rgba(255,107,107,0.3)",
               }}
@@ -408,10 +422,9 @@ export default function ViralClipFinder() {
               <div className="flex items-start gap-3">
                 <div className="text-2xl">🎯</div>
                 <div>
-                  <h2 className="font-bold text-white mb-1">{result.videoTitle}</h2>
                   <div className="flex gap-2 text-xs mb-2">
-                    <span className="px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>{result.platform}</span>
-                    <span className="px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>{result.totalDuration}</span>
+                    <span className="px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>{videoFile?.name}</span>
+                    <span className="px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>{formatDuration(videoDuration || 0)}</span>
                     <span className="px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}>{result.moments.length} momen</span>
                   </div>
                   <p className="text-sm text-white/60 leading-relaxed">{result.overallStrategy}</p>
@@ -424,15 +437,30 @@ export default function ViralClipFinder() {
               <div className="flex-1 h-px bg-white/10" />
             </div>
 
+            <button
+              onClick={handleCutAll}
+              disabled={isCutting || !videoFile}
+              className="w-full py-3 rounded-xl font-bold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              style={{ backgroundColor: "rgba(255,107,107,0.15)", color: "#FF6B6B", border: "1px solid rgba(255,107,107,0.3)" }}
+            >
+              {isCutting ? `⏳ ${cutProgress || "Memotong..."}` : "✂️ Potong Semua Momen Jadi Video"}
+            </button>
+
             {sortedMoments.map((moment, i) => (
-              <ClipCard key={i} moment={moment} index={i} />
+              <ClipCard
+                key={i}
+                moment={moment}
+                index={i}
+                cutResult={cutClips[i]}
+                onDownload={handleDownloadClip}
+              />
             ))}
 
             <div
               className="rounded-2xl p-4 text-center text-sm"
               style={{ backgroundColor: "rgba(255,255,255,0.03)", color: "rgba(255,255,255,0.4)" }}
             >
-              💡 Tips: Clip momen tertinggi dulu, upload 2-3x sehari buat maximize reach MotionClip
+              💡 Tips: Download clip skor tertinggi dulu, tinggal import ke CapCut ikutin tutorialnya.
             </div>
           </div>
         )}

@@ -6,6 +6,7 @@ export type CutResult = {
   label: string;
   overlayText: string;
   url: string;
+  blob?: Blob;
   error?: string;
 };
 
@@ -36,7 +37,7 @@ function parseTimestamp(raw: string): { start: number; end: number } | null {
 }
 
 // Load ffmpeg.wasm secara lazy (baru load pas dipake)
-async function loadFFmpeg() {
+export async function loadFFmpeg() {
   if (typeof window === "undefined") throw new Error("ffmpeg hanya bisa jalan di browser");
 
   // @ts-ignore
@@ -139,6 +140,7 @@ export async function cutVideoClips(
         label,
         overlayText: moment.overlay_text,
         url,
+        blob,
       });
 
       await ffmpeg.deleteFile(outputName);

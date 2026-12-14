@@ -1,757 +1,1173 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useState, useRef, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
-import { LayoutDashboard, Wand2, Copy, Check, MessageSquare, Clapperboard, Loader2, Download, Database, Zap, ArrowRight, ClipboardPaste, Search, History, Heart, Sparkles, Flame, Hash, Scissors } from "lucide-react"
-import { cutVideoClips, CutResult } from "@/lib/ffmpeg-cutter"
+import {
+  Play, Pause, RotateCcw, Download, Copy, Check,
+  Smartphone, Monitor, Volume2, Wand2, Loader2,
+  History, Trash2, Eye, EyeOff, Sparkles,
+  BookOpen, ShieldCheck, KeyRound, Palette, AlertTriangle
+} from "lucide-react"
 
-// --- TYPES ---
-type Scene = { scene_number: number; visual: string; voiceover: string; }
-type GenerateResult = {
-  youtube_title: string; youtube_description: string; youtube_tags: string;
-  hook: { text: string; visual: string; }; scenes: Scene[];
-  outro: { text: string; visual: string; }; facebook_caption: string;
+const EDU_PRESETS = [
+  {
+    title: "🏔️ Asal Usul Wonogiri & Kisah Hutan Nglaroh",
+    topic: "Asal usul nama Kabupaten Wonogiri dari kata Jawa Wana dan Giri, serta kisah perjuangan Pangeran Sambernyawa di hutan Nglaroh.",
+    category: "Asal Usul Daerah"
+  },
+  {
+    title: "🌾 Jalan Sawah yang Lampunya Mengikuti Langkahmu",
+    topic: "Kisah misteri edukatif tentang jalanan sawah di desa yang lampunya tiba-tiba menyala mengikuti langkah kaki pejalan malam, dan fakta di baliknya.",
+    category: "Konon Style"
+  },
+  {
+    title: "💸 Apa Jadinya Kalau Bisa Lihat Gaji Semua Orang di Kantor?",
+    topic: "Eksperimen sosial apa yang terjadi kalau tiba-tiba angka gaji semua orang di kantormu melayang di atas kepala mereka.",
+    category: "Explainer Sosial"
+  },
+  {
+    title: "🌊 Asal Usul Banyuwangi & Legenda Sri Tanjung",
+    topic: "Kisah asal usul nama Banyuwangi di ujung timur Jawa tentang kesetiaan Dewi Sri Tanjung hingga air sungai berubah harum mewangi.",
+    category: "Legenda Nusantara"
+  },
+  {
+    title: "👑 Sumpah Palapa Gajah Mada & Kejayaan Majapahit",
+    topic: "Kenapa Mahapatih Gajah Mada nekat bersumpah tidak makan buah palapa sebelum menyatukan seluruh Nusantara?",
+    category: "Sejarah Nusantara"
+  },
+  {
+    title: "🏯 Misteri Gunung Padang, Lebih Tua dari Piramida Mesir?",
+    topic: "Fakta arkeologi Situs Megalitikum Gunung Padang di Cianjur yang membuat peneliti dunia tercengang.",
+    category: "Fakta Sejarah"
+  }
+];
+
+const AI_VISUAL_STYLES = [
+  { id: 'konon_cartoon', label: '✏️ Kartun 2D + Latar 3D (@konon)', desc: 'Garis hitam tebal + pencahayaan dramatis' },
+  { id: 'pixar_3d', label: '🎨 3D Pixar / Disney', desc: 'Animasi 3D cerah & ekspresif' },
+  { id: 'office_hybrid', label: '🟡 Kartun Explainer Bulat', desc: 'Gaya The Office Explainer di ruangan 3D' },
+  { id: 'ghibli_anime', label: '🍃 Anime Ghibli Nusantara', desc: 'Lukisan alam hijau hangat & nostalgik' }
+];
+
+type Scene = {
+  scene_number: number;
+  section_label?: string;
+  text: string;
+  camera_motion?: string;
+  ai_image_prompt?: string;
+  seed?: number;
+  visual_keyword: string;
 }
-type QuizResult = {
-  question: string; options: string[]; correct_answer: string; sweet_message: string;
+
+type ScriptResult = {
+  youtube_title: string;
+  youtube_description: string;
+  youtube_tags: string;
+  facebook_caption: string;
+  full_script: string;
+  character_profile?: {
+    visual_anchor?: string;
+    seed?: number;
+  };
+  scenes: Scene[];
 }
-type MemeClipResult = {
-  hook_caption: string;
-  highlight_moments: { timestamp: string; why: string; overlay_text: string; }[];
-  meme_caption: string;
-  sound_effect_suggestion: string;
-  hashtags: string[];
+
+type HistoryItem = {
+  id: string;
+  timestamp: string;
+  title: string;
+  topic: string;
+  format: 'shorts' | 'long';
+  visualStyle?: string;
+  result: ScriptResult;
 }
-type GlobalHistoryItem = {
-  id: number; type: 'Long' | 'Shorts' | 'B-Roll' | 'Quiz' | 'MemeClip';
-  title: string; preview: string; timestamp: string; fullData: any;
+
+type SceneTimeRange = {
+  start: number;
+  end: number;
+  text: string;
+  motion: string;
 }
 
-const AIVideo = ({ prompt, index }: { prompt: string; index: number | string }) => {
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [savedStatus, setSavedStatus] = useState('');
-  
-  const getDeterministicPage = () => {
-    let hash = 0; const str = prompt + String(index);
-    for (let i = 0; i < str.length; i++) { hash = str.charCodeAt(i) + ((hash << 5) - hash); }
-    return (Math.abs(hash) % 8) + 1; 
-  };
+const DEFAULT_MEDIA = "/api/image_proxy?mode=ai_image&ai_prompt=2D+stylized+cartoon+Indonesian+young+man+thick+black+outline+walking+in+night+rice+field+streetlamp&prompt=night+rice+field+streetlamp&seed=482910&orientation=portrait&scene=0";
 
-  const [pageNumber] = useState(getDeterministicPage());
-  const videoUrl = `/api/image_proxy?prompt=${encodeURIComponent(prompt)}&page=${pageNumber}`;
+// 1-2 kata per tampil persis @kononkatanyaya ("dan satu") & @theofficeexplainer ("penasaran")
+function getActiveChunk(text: string, progress: number, wordsPerChunk: number = 2): string {
+  if (!text) return "";
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= wordsPerChunk) return text;
 
-  const handleSaveToD = async () => {
-    setIsDownloading(true); setSavedStatus('');
-    try {
-      const res = await fetch('/api/save_local', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, page: pageNumber, index }) });
-      const data = await res.json();
-      if (data.success) { setSavedStatus('Masuk D:!'); setTimeout(() => setSavedStatus(''), 3000); } 
-      else { alert("Gagal: " + data.error); }
-    } catch (e) { alert("Server error!"); } finally { setIsDownloading(false); }
-  };
-
-  return (
-    <div className="flex flex-col gap-2 mt-3 w-full">
-      <div className="relative w-full h-[240px] rounded-xl overflow-hidden border-2 border-slate-800 bg-black flex items-center justify-center">
-        <video key={videoUrl} src={videoUrl} autoPlay loop muted playsInline preload="auto" className="object-cover w-full h-full opacity-70 hover:opacity-100 transition-opacity" />
-      </div>
-      <Button variant="outline" onClick={handleSaveToD} disabled={isDownloading} className={`w-full h-10 font-bold ${savedStatus ? 'bg-green-600 hover:bg-green-700 text-white border-none' : 'bg-slate-900 hover:bg-slate-800 text-white'}`}>
-        {isDownloading ? <Loader2 className="animate-spin" /> : savedStatus ? <Check size={16} className="mr-2" /> : <Download size={16} className="mr-2" />}
-        {savedStatus || 'Save ke D:'}
-      </Button>
-    </div>
-  );
-};
-
-// --- KOMPONEN NASKAH (Sederhana: 1 Tombol Copy & Video Outro) ---
-const ScriptRenderer = ({ result, copied, onCopy }: { result: GenerateResult; copied: { [key: string]: boolean }; onCopy: (text: string, key: string) => void; }) => {
-  const [commentInput, setCommentInput] = useState('');
-  const [replyResult, setReplyResult] = useState<{edukatif: string, asik: string, singkat: string} | null>(null);
-  const [isReplying, setIsReplying] = useState(false);
-
-  if (!result) return null;
-  const combinedDescription = `${result.youtube_description}\n\n================\nJangan lupa Like, Komen, dan Subscribe!\n\nTags:\n${result.youtube_tags}`;
-
-  const handleGenerateReply = async () => {
-    if (!commentInput) return;
-    setIsReplying(true);
-    try {
-      const res = await fetch('/api/generate', { 
-        method: 'POST', 
-        body: JSON.stringify({ mode: 'reply', commentText: commentInput, topic: result.youtube_title }) 
-      });
-      const data = await res.json();
-      setReplyResult(data);
-    } catch (error) { alert("Gagal balasan"); }
-    setIsReplying(false);
-  };
-
-  return (
-    <div className="flex flex-col gap-6 mt-4 animate-in fade-in">
-      <div className="bg-indigo-600 text-white p-6 rounded-2xl shadow-lg flex flex-col gap-4">
-        <div><h3 className="font-black text-2xl">{result.youtube_title}</h3><p className="text-indigo-200 text-sm mt-1">Naskah Siap Dieksekusi!</p></div>
-        
-        <div className="bg-indigo-700/50 p-4 rounded-xl border border-indigo-500/30 flex flex-col gap-3">
-          <div className="flex flex-wrap justify-between items-center gap-2">
-            <span className="text-xs font-bold text-indigo-200 uppercase tracking-wider">📝 Ringkasan Cerita (Deskripsi)</span>
-            <div className="flex gap-2">
-              <Button size="sm" variant="secondary" onClick={() => onCopy(result.youtube_description, 'desc')} className="bg-white text-indigo-700 hover:bg-indigo-50 h-8 text-xs font-bold shadow-sm">
-                {copied['desc'] ? <Check size={14} className="mr-1 text-green-600"/> : <Copy size={14} className="mr-1"/>} Copy Ringkasan
-              </Button>
-              <Button size="sm" onClick={() => onCopy(combinedDescription, 'descTags')} className="bg-emerald-500 hover:bg-emerald-600 text-white h-8 text-xs font-bold shadow-md border border-emerald-400">
-                {copied['descTags'] ? <Check size={14} className="mr-1"/> : <ClipboardPaste size={14} className="mr-1"/>} Copy Deskripsi + Tags
-              </Button>
-            </div>
-          </div>
-          <p className="text-sm font-medium text-indigo-100 leading-relaxed whitespace-pre-wrap">{result.youtube_description}</p>
-        </div>
-
-        <div className="bg-indigo-700/50 p-4 rounded-xl border border-indigo-500/30 flex flex-col gap-3">
-          <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-indigo-200 uppercase tracking-wider">🏷️ YouTube Tags (Koma)</span>
-            <Button size="sm" variant="secondary" onClick={() => onCopy(result.youtube_tags, 'tags')} className="bg-transparent text-indigo-300 hover:text-white border-indigo-400/50 h-7 text-xs">
-              {copied['tags'] ? <Check size={12} className="mr-1 text-green-500"/> : <Copy size={12} className="mr-1"/>} Copy Tags Saja
-            </Button>
-          </div>
-          <p className="text-sm font-medium text-indigo-100/70 leading-relaxed break-words italic">{result.youtube_tags}</p>
-        </div>
-      </div>
-      
-      <Card className="border-l-4 border-l-amber-500 shadow-md">
-        <CardContent className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="col-span-1"><span className="bg-amber-600 text-white text-[10px] px-3 py-1 rounded-full font-black mb-3 inline-block">HOOK</span><AIVideo prompt={result.hook.visual} index="Hook" /></div>
-          <div className="col-span-2 flex items-center"><p className="text-xl font-bold text-slate-800 italic leading-relaxed">"{result.hook.text}"</p></div>
-        </CardContent>
-      </Card>
-
-      {result.scenes.map((s, i) => (
-        <Card key={i} className="shadow-md overflow-hidden">
-          <CardContent className="p-0 flex flex-col md:flex-row">
-            <div className="p-6 md:w-1/3 border-r bg-white flex flex-col"><span className="bg-slate-800 text-white text-[10px] px-3 py-1 rounded-full font-black self-start mb-3">Scene {s.scene_number}</span><AIVideo prompt={s.visual} index={`Scene-${s.scene_number}`} /></div>
-            <div className="p-6 md:w-2/3 bg-slate-50 flex flex-col">
-              <p className="text-[15px] font-medium text-slate-700 leading-loose mb-6">"{s.voiceover}"</p>
-              <div className="bg-indigo-100/50 p-4 rounded-xl border border-indigo-100 mt-auto">
-                <p className="text-[10px] font-bold text-indigo-800 mb-2">✂️ VOICEOVER TEKS</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="secondary" onClick={() => onCopy(s.voiceover, `scene_${i}`)} className="bg-white text-xs shadow-sm h-7 font-bold">
-                    {copied[`scene_${i}`] ? <Check size={12} className="mr-1 text-green-600"/> : <Copy size={12} className="mr-1"/>} Copy Teks Scene {s.scene_number}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-
-      {result.outro && (
-        <Card className="border-l-4 border-l-emerald-500 shadow-md bg-emerald-50/50 mb-8">
-          <CardContent className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="col-span-1">
-              <span className="bg-emerald-600 text-white text-[10px] px-3 py-1 rounded-full font-black mb-3 inline-block">OUTRO (CTA)</span>
-              {result.outro.visual && <AIVideo prompt={result.outro.visual} index="Outro" />}
-            </div>
-            <div className="col-span-2 flex flex-col justify-center">
-              <p className="text-xl font-bold text-slate-800 italic leading-relaxed">"{result.outro.text}"</p>
-              <div className="mt-4 flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => onCopy(result.outro.text, 'outro')} className="text-emerald-700 border-emerald-300 hover:bg-emerald-100 h-9 font-bold bg-white">
-                  {copied['outro'] ? <Check size={14} className="mr-2 text-emerald-600"/> : <Copy size={14} className="mr-2"/>} Copy Teks Outro
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* --- FITUR AUTO-REPLY TERINTEGRASI DI BAWAH NASKAH --- */}
-      <Card className="border-2 border-blue-200 shadow-lg bg-blue-50/30">
-        <CardContent className="p-6 flex flex-col gap-4">
-          <h4 className="font-black text-blue-700 flex items-center gap-2 text-lg"><MessageSquare size={20}/> Balas Komentar (Profesional & Santai)</h4>
-          <Textarea 
-            className="w-full p-4 border border-blue-200 rounded-xl bg-white shadow-inner" 
-            rows={2} placeholder="Paste komentar penonton di sini..." 
-            value={commentInput} onChange={(e) => setCommentInput(e.target.value)} 
-          />
-          <Button onClick={handleGenerateReply} disabled={isReplying || !commentInput} className="bg-blue-600 hover:bg-blue-700 h-12 rounded-xl text-white font-bold w-full md:w-auto self-start px-8">
-            {isReplying ? <Loader2 className="animate-spin mr-2"/> : "Generate Balasan Pintar"}
-          </Button>
-
-          {replyResult && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-              <div className="bg-white p-4 rounded-xl border-l-4 border-l-indigo-500 shadow-sm"><p className="text-[11px] font-black text-indigo-500 mb-1 uppercase tracking-wider">🎓 Edukatif</p><p className="text-sm font-medium text-slate-700">{replyResult.edukatif}</p></div>
-              <div className="bg-white p-4 rounded-xl border-l-4 border-l-yellow-500 shadow-sm"><p className="text-[11px] font-black text-yellow-600 mb-1 uppercase tracking-wider">☕ Santai (Asik)</p><p className="text-sm font-medium text-slate-700">{replyResult.asik}</p></div>
-              <div className="bg-white p-4 rounded-xl border-l-4 border-l-green-500 shadow-sm"><p className="text-[11px] font-black text-green-600 mb-1 uppercase tracking-wider">🙌 Singkat</p><p className="text-sm font-medium text-slate-700">{replyResult.singkat}</p></div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-      
-    </div>
-  );
-};
-
-export default function Dashboard() {
-  const [activeSidebar, setActiveSidebar] = useState<'genLong' | 'genShorts' | 'broll' | 'reply' | 'quiz' | 'memeClip' | 'history'>('genLong');
-  const [copied, setCopied] = useState<{ [key: string]: boolean }>({});
-
-  const [globalHistory, setGlobalHistory] = useState<GlobalHistoryItem[]>([]);
-  const [topic, setTopic] = useState(""); const [prompt, setPrompt] = useState("");
-  const [result, setResult] = useState<GenerateResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  // B-Roll States
-  const [analyzingBRoll, setAnalyzingBRoll] = useState(false);
-  const [brollKeywords, setBrollKeywords] = useState<string[]>([]);
-  const [videoPreview, setVideoPreview] = useState<string | null>(null);
-  const [manualBrollInput, setManualBrollInput] = useState(''); 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Reply States (Untuk menu sidebar mandiri)
-  const [commentInput, setCommentInput] = useState('');
-  const [replyResult, setReplyResult] = useState<{edukatif: string, asik: string, singkat: string} | null>(null);
-  const [isReplying, setIsReplying] = useState(false);
-
-  // Quiz States
-  const [quizTopic, setQuizTopic] = useState('');
-  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
-  const [isQuizzing, setIsQuizzing] = useState(false);
-  const [showAnswer, setShowAnswer] = useState(false);
-
-  // Meme Clip Campaign States
-  const [memeVideoPreview, setMemeVideoPreview] = useState<string | null>(null);
-  const [memeVideoFile, setMemeVideoFile] = useState<File | null>(null);
-  const [campaignBrief, setCampaignBrief] = useState('');
-  const [analyzingMeme, setAnalyzingMeme] = useState(false);
-  const [memeResult, setMemeResult] = useState<MemeClipResult | null>(null);
-  const memeFileInputRef = useRef<HTMLInputElement>(null);
-
-  // Auto-Cut States
-  const [isCutting, setIsCutting] = useState(false);
-  const [cutProgress, setCutProgress] = useState('');
-  const [cutClips, setCutClips] = useState<CutResult[]>([]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('baylog_universal_history_v8');
-    if (saved) setGlobalHistory(JSON.parse(saved));
-  }, []);
-
-  const saveToHistory = (item: Omit<GlobalHistoryItem, 'id' | 'timestamp'>) => {
-    const newItem: GlobalHistoryItem = { ...item, id: Date.now(), timestamp: new Date().toLocaleString('id-ID') };
-    const updated = [newItem, ...globalHistory].slice(0, 10); 
-    setGlobalHistory(updated);
-    localStorage.setItem('baylog_universal_history_v8', JSON.stringify(updated));
-  };
-
-  const handleRestoreHistory = (item: GlobalHistoryItem) => {
-    if (item.type === 'Long') { setResult(item.fullData); setActiveSidebar('genLong'); } 
-    else if (item.type === 'Shorts') { setResult(item.fullData); setActiveSidebar('genShorts'); } 
-    else if (item.type === 'B-Roll') { setBrollKeywords(item.fullData); setVideoPreview(null); setActiveSidebar('broll'); } 
-    else if (item.type === 'Quiz') { setQuizResult(item.fullData); setShowAnswer(false); setActiveSidebar('quiz'); }
-    else if (item.type === 'MemeClip') { setMemeResult(item.fullData); setMemeVideoPreview(null); setMemeVideoFile(null); setCutClips([]); setActiveSidebar('memeClip'); }
-  };
-
-  const handleCopy = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(prev => ({ ...prev, [key]: true }));
-    setTimeout(() => setCopied(prev => ({ ...prev, [key]: false })), 2000);
+  const chunks: string[] = [];
+  for (let i = 0; i < words.length; i += wordsPerChunk) {
+    chunks.push(words.slice(i, i + wordsPerChunk).join(" "));
   }
 
-  const handleGenerateScript = async (mode: 'long' | 'shorts') => {
-    if (!topic) return alert("Isi topiknya dulu, Bay!");
-    setIsLoading(true); setResult(null); 
+  const safeProgress = Math.min(0.999, Math.max(0, progress));
+  const chunkIndex = Math.min(chunks.length - 1, Math.floor(safeProgress * chunks.length));
+  return chunks[chunkIndex];
+}
+
+function getCameraTransform(motion: string, p: number): { scale: number; tx: number; ty: number } {
+  const prog = Math.min(1, Math.max(0, p));
+  switch (motion) {
+    case 'zoom_out':
+      return { scale: 1.18 - 0.16 * prog, tx: 0, ty: 0 };
+    case 'pan_left':
+      return { scale: 1.14, tx: 3.5 - 7.0 * prog, ty: 0 };
+    case 'pan_right':
+      return { scale: 1.14, tx: -3.5 + 7.0 * prog, ty: 0 };
+    case 'dramatic_tilt':
+      return { scale: 1.08 + 0.10 * prog, tx: -2.0 + 4.0 * prog, ty: 2.0 - 4.0 * prog };
+    case 'zoom_in':
+    default:
+      return { scale: 1.02 + 0.16 * prog, tx: 0, ty: -1.0 * prog };
+  }
+}
+
+export default function StudioPage() {
+  const [format, setFormat] = useState<'shorts' | 'long'>('shorts');
+  const [selectedVoice, setSelectedVoice] = useState<string>('gemini_puck');
+  const [visualStyle, setVisualStyle] = useState<string>('konon_cartoon');
+  const [topic, setTopic] = useState("");
+
+  // Optional Free API Keys untuk 100% Pure AI Image tanpa limit 45s
+  const [hfToken, setHfToken] = useState("");
+  const [pollinationsKey, setPollinationsKey] = useState("");
+  const [showKeyPanel, setShowKeyPanel] = useState(false);
+  const [visualFallbackNotice, setVisualFallbackNotice] = useState(false);
+
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [result, setResult] = useState<ScriptResult | null>(null);
+
+  // Player Engine
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [activeLayer, setActiveLayer] = useState<'A' | 'B'>('A');
+  const [mediaLayerA, setMediaLayerA] = useState<string>(DEFAULT_MEDIA);
+  const [mediaLayerB, setMediaLayerB] = useState<string>(DEFAULT_MEDIA);
+  const [activeSceneIdx, setActiveSceneIdx] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [totalDuration, setTotalDuration] = useState(0);
+  const [sceneRanges, setSceneRanges] = useState<SceneTimeRange[]>([]);
+  const [currentLineText, setCurrentLineText] = useState("");
+  const [showSubtitleOverlay, setShowSubtitleOverlay] = useState(true);
+
+  // Audio State
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [ttsStatusNotice, setTtsStatusNotice] = useState<string>("🎙️ Gemini 2.5 Flash TTS & ElevenLabs Siap (Suara Storytelling Natural)");
+
+  // Export State
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordProgress, setRecordProgress] = useState(0);
+
+  // History & Clipboard
+  const [historyList, setHistoryList] = useState<HistoryItem[]>([]);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const particleCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
     try {
-      const res = await fetch("/api/generate", { method: "POST", body: JSON.stringify({ topic, prompt, mode }) });
-      const data = await res.json();
-      if(data.error) throw new Error(data.error);
+      const saved = localStorage.getItem('baylog_konon_history');
+      if (saved) setHistoryList(JSON.parse(saved));
+      const savedHf = localStorage.getItem('baylog_hf_token');
+      if (savedHf) setHfToken(savedHf);
+      const savedPoll = localStorage.getItem('baylog_pollinations_key');
+      if (savedPoll) setPollinationsKey(savedPoll);
+    } catch (_) {}
+  }, []);
+
+  const saveApiKeys = (newHf: string, newPoll: string) => {
+    setHfToken(newHf);
+    setPollinationsKey(newPoll);
+    try {
+      localStorage.setItem('baylog_hf_token', newHf);
+      localStorage.setItem('baylog_pollinations_key', newPoll);
+    } catch (_) {}
+  };
+
+  // Partikel atmosferik halus
+  useEffect(() => {
+    const canvas = particleCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const particles = Array.from({ length: 20 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 0.8 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -0.2 - Math.random() * 0.4,
+      alpha: 0.2 + Math.random() * 0.5
+    }));
+
+    let animId: number;
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((pt) => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        if (pt.y < -5) { pt.y = canvas.height + 5; pt.x = Math.random() * canvas.width; }
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(253, 224, 71, ${pt.alpha})`;
+        ctx.fill();
+      });
+      animId = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(animId);
+  }, [format]);
+
+  const getMediaUrl = useCallback((scene: Scene, idx: number) => {
+    const orientation = format === 'shorts' ? 'portrait' : 'landscape';
+    const seed = scene.seed || result?.character_profile?.seed || (482910 + idx);
+    const extraKeys = `${hfToken ? `&hf_token=${encodeURIComponent(hfToken)}` : ''}${pollinationsKey ? `&pollinations_key=${encodeURIComponent(pollinationsKey)}` : ''}`;
+    const aiPrompt = scene.ai_image_prompt || scene.visual_keyword || "2D stylized cartoon Indonesian character";
+    return `/api/image_proxy?mode=ai_image&ai_prompt=${encodeURIComponent(aiPrompt)}&prompt=${encodeURIComponent(scene.visual_keyword || '')}&seed=${seed}&orientation=${orientation}&scene=${idx}${extraKeys}`;
+  }, [format, result, hfToken, pollinationsKey]);
+
+  // 1. GENERATE NASKAH & PROMPT GAMBAR AI
+  const handleGenerateScript = async () => {
+    if (!topic.trim()) {
+      alert("Silakan masukkan topik atau pilih salah satu preset!");
+      return;
+    }
+
+    setIsGenerating(true);
+    setVisualFallbackNotice(false);
+    handleStopPlayback();
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, format, visualStyle }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Gagal menyusun naskah.");
+      }
+
+      const data: ScriptResult = await res.json();
       setResult(data);
-      saveToHistory({ type: mode === 'long' ? 'Shorts' : 'Long', title: data.youtube_title, preview: data.hook.text, fullData: data });
-    } catch (error) { alert("Error Generate!"); }
-    finally { setIsLoading(false); }
-  };
 
-  const handleGenerateStandaloneReply = async () => {
-    if (!commentInput) return;
-    setIsReplying(true);
-    try {
-      const res = await fetch('/api/generate', { method: 'POST', body: JSON.stringify({ mode: 'reply', commentText: commentInput }) });
-      const data = await res.json();
-      setReplyResult(data);
-    } catch (error) { alert("Gagal balasan"); }
-    setIsReplying(false);
-  };
+      const newHistoryItem: HistoryItem = {
+        id: Date.now().toString(),
+        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        title: data.youtube_title || topic.slice(0, 40),
+        topic,
+        format,
+        visualStyle,
+        result: data,
+      };
+      const updatedHistory = [newHistoryItem, ...historyList].slice(0, 20);
+      setHistoryList(updatedHistory);
+      try {
+        localStorage.setItem('baylog_konon_history', JSON.stringify(updatedHistory));
+      } catch (_) {}
 
-  const handleGenerateQuiz = async () => {
-    setIsQuizzing(true); setQuizResult(null); setShowAnswer(false);
-    try {
-      const res = await fetch('/api/generate', { method: 'POST', body: JSON.stringify({ mode: 'quiz', topic: quizTopic }) });
-      const data = await res.json();
-      if(data.error) throw new Error(data.error);
-      setQuizResult(data);
-      saveToHistory({ type: 'Quiz', title: `Kuis Zazqya`, preview: data.question, fullData: data });
-    } catch (error) { alert("Gagal bikin kuis!"); }
-    finally { setIsQuizzing(false); }
-  };
+      setActiveSceneIdx(0);
+      if (data.scenes && data.scenes.length > 0) {
+        setCurrentLineText(data.scenes[0].text);
+        const firstUrl = getMediaUrl(data.scenes[0], 0);
+        setMediaLayerA(firstUrl);
+        setMediaLayerB(firstUrl);
+        setActiveLayer('A');
 
-  const handleBRollUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setVideoPreview(URL.createObjectURL(file));
-    setAnalyzingBRoll(true); setBrollKeywords([]);
-    try {
-      const formData = new FormData(); formData.append('file', file);
-      const res = await fetch('/api/analyze_clip', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (data.keywords) {
-        setBrollKeywords(data.keywords);
-        saveToHistory({ type: 'B-Roll', title: `Video: ${file.name}`, preview: `Keywords: ${data.keywords.join(', ')}`, fullData: data.keywords });
-      } else alert("Gagal: " + data.error);
-    } catch (err) { alert("Error sistem."); } 
-    finally { setAnalyzingBRoll(false); }
-  };
+        // Cek header apakah gambar AI murni atau fallback karena belum ada HF_TOKEN
+        fetch(firstUrl).then((r) => {
+          if (r.headers.get('x-visual-source') === 'pexels_topic_fallback') {
+            setVisualFallbackNotice(true);
+          }
+        }).catch(() => {});
+      }
 
-  const handleManualBRollGenerate = () => {
-    if(!manualBrollInput) return;
-    const kws = manualBrollInput.split(',').map(k => k.trim()).filter(k => k);
-    setBrollKeywords(kws); setVideoPreview(null);
-    saveToHistory({ type: 'B-Roll', title: `Ketik Manual`, preview: `Keywords: ${kws.join(', ')}`, fullData: kws });
-    setManualBrollInput('');
-  };
-
-  const brollHistoryList = globalHistory.filter(item => item.type === 'B-Roll').slice(0, 5);
-
-  const handleMemeClipUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setMemeVideoFile(file);
-    setMemeVideoPreview(URL.createObjectURL(file));
-    setAnalyzingMeme(true); setMemeResult(null); setCutClips([]);
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('campaignBrief', campaignBrief);
-      const res = await fetch('/api/meme_clip', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (data.hook_caption) {
-        setMemeResult(data);
-        saveToHistory({ type: 'MemeClip', title: `Clip: ${file.name}`, preview: data.hook_caption, fullData: data });
-      } else alert("Gagal: " + data.error);
-    } catch (err) { alert("Error sistem."); }
-    finally { setAnalyzingMeme(false); }
-  };
-
-  const memeHistoryList = globalHistory.filter(item => item.type === 'MemeClip').slice(0, 5);
-
-  const handleAutoCut = async () => {
-    if (!memeVideoFile || !memeResult) return alert("Video atau hasil analisa belum ada, Bay.");
-    setIsCutting(true); setCutClips([]); setCutProgress('Memulai...');
-    try {
-      const results = await cutVideoClips(memeVideoFile, memeResult.highlight_moments, (msg) => setCutProgress(msg));
-      setCutClips(results);
-    } catch (err) {
-      alert("Gagal motong video. Coba pakai file MP4 yang lebih kecil ukurannya.");
+      await handleAutoGenerateAudio(data.full_script, data);
+    } catch (error: any) {
+      alert(error.message || "Terjadi kesalahan saat generate.");
     } finally {
-      setIsCutting(false); setCutProgress('');
+      setIsGenerating(false);
     }
   };
 
-  const handleDownloadClip = (clip: CutResult, index: number) => {
-    const a = document.createElement('a');
-    a.href = clip.url;
-    a.download = `bayu_clip_${index + 1}.mp4`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+  // 2. SINTESIS SUARA GEMINI 2.5 FLASH TTS / ELEVENLABS
+  const handleAutoGenerateAudio = async (scriptText: string, scriptData?: ScriptResult) => {
+    setAudioLoading(true);
+    setTtsStatusNotice("🎙️ Memproduksi Voiceover Natural (Gemini 2.5 TTS / ElevenLabs)...");
+    try {
+      const ttsRes = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: scriptText,
+          scenes: scriptData?.scenes || result?.scenes || [],
+          voice: selectedVoice,
+          engine: selectedVoice.startsWith('eleven_') ? 'elevenlabs' : 'gemini'
+        }),
+      });
+
+      if (!ttsRes.ok) throw new Error("Gagal menyintesis suara");
+
+      const audioBlob = await ttsRes.blob();
+      const url = URL.createObjectURL(audioBlob);
+      setAudioUrl(url);
+
+      const engineUsed = ttsRes.headers.get("X-TTS-Engine") || "Gemini-2.5-Flash-TTS";
+      const voiceUsed = ttsRes.headers.get("X-TTS-Voice") || selectedVoice;
+      setTtsStatusNotice(`✅ Suara Aktif: ${engineUsed} (${voiceUsed})`);
+
+      const tempAudio = new Audio(url);
+      tempAudio.onloadedmetadata = () => {
+        const dur = tempAudio.duration || 55;
+        setTotalDuration(dur);
+        calculateSceneDurations(dur, scriptData || result);
+        if (audioRef.current) {
+          audioRef.current.src = url;
+          audioRef.current.load();
+        }
+      };
+    } catch (err) {
+      setTtsStatusNotice("⚠️ Gagal memuat voiceover");
+    } finally {
+      setAudioLoading(false);
+    }
   };
 
+  const calculateSceneDurations = (totalDur: number, scriptData?: ScriptResult | null) => {
+    const scList = scriptData?.scenes;
+    if (!scList || scList.length === 0) return;
+
+    const wordCounts = scList.map(s => s.text.trim().split(/\s+/).length);
+    const totalWords = wordCounts.reduce((a, b) => a + b, 0);
+
+    let accumTime = 0;
+    const ranges: SceneTimeRange[] = [];
+
+    scList.forEach((s, idx) => {
+      const fraction = totalWords > 0 ? wordCounts[idx] / totalWords : 1 / scList.length;
+      const sceneDur = fraction * totalDur;
+      const start = accumTime;
+      const end = idx === scList.length - 1 ? totalDur : accumTime + sceneDur;
+      accumTime = end;
+      ranges.push({
+        start,
+        end,
+        text: s.text,
+        motion: s.camera_motion || (idx % 2 === 0 ? 'zoom_in' : 'pan_left')
+      });
+    });
+
+    setSceneRanges(ranges);
+  };
+
+  const triggerSceneTransition = useCallback((newIdx: number) => {
+    setActiveSceneIdx(newIdx);
+    if (!result?.scenes[newIdx]) return;
+    setCurrentLineText(result.scenes[newIdx].text);
+    const nextUrl = getMediaUrl(result.scenes[newIdx], newIdx);
+    if (activeLayer === 'A') {
+      setMediaLayerB(nextUrl);
+      setActiveLayer('B');
+    } else {
+      setMediaLayerA(nextUrl);
+      setActiveLayer('A');
+    }
+  }, [activeLayer, getMediaUrl, result]);
+
+  useEffect(() => {
+    let animId: number;
+    const syncTime = () => {
+      if (audioRef.current && !audioRef.current.paused) {
+        const cur = audioRef.current.currentTime;
+        setCurrentTime(cur);
+        if (sceneRanges.length > 0) {
+          const foundIdx = sceneRanges.findIndex(r => cur >= r.start && cur < r.end);
+          if (foundIdx !== -1 && foundIdx !== activeSceneIdx) {
+            triggerSceneTransition(foundIdx);
+          }
+        }
+      }
+      if (isPlaying) animId = requestAnimationFrame(syncTime);
+    };
+    if (isPlaying) animId = requestAnimationFrame(syncTime);
+    return () => cancelAnimationFrame(animId);
+  }, [isPlaying, sceneRanges, activeSceneIdx, triggerSceneTransition]);
+
+  const togglePlay = () => {
+    if (!result) return;
+    if (isPlaying) {
+      setIsPlaying(false);
+      audioRef.current?.pause();
+    } else {
+      setIsPlaying(true);
+      if (audioRef.current && audioUrl) audioRef.current.play().catch(() => {});
+    }
+  };
+
+  const handleStopPlayback = () => {
+    setIsPlaying(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
+
+  const handleRestart = () => {
+    handleStopPlayback();
+    setCurrentTime(0);
+    setActiveSceneIdx(0);
+    if (result && result.scenes.length > 0) {
+      setCurrentLineText(result.scenes[0].text);
+      const initialUrl = getMediaUrl(result.scenes[0], 0);
+      setMediaLayerA(initialUrl);
+      setMediaLayerB(initialUrl);
+      setActiveLayer('A');
+    }
+  };
+
+  // EXPORT MP4 DENGAN GAMBAR AI + KAMERA 2.5D + SUBTITLE 1-2 KATA OUTLINE
+  const handleExportVideo = async () => {
+    if (!result) return;
+    setIsRecording(true);
+    setRecordProgress(1);
+    handleRestart();
+
+    const canvas = document.createElement("canvas");
+    const isPortrait = format === 'shorts';
+    canvas.width = isPortrait ? 720 : 1280;
+    canvas.height = isPortrait ? 1280 : 720;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) { setIsRecording(false); return; }
+
+    const preloadedImages: (HTMLImageElement | null)[] = await Promise.all(
+      result.scenes.map((sc, idx) =>
+        new Promise<HTMLImageElement | null>((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = getMediaUrl(sc, idx);
+        })
+      )
+    );
+
+    const canvasStream = canvas.captureStream(30);
+    let combinedStream = canvasStream;
+    if (audioRef.current && audioUrl) {
+      try {
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const sourceNode = audioContext.createMediaElementSource(audioRef.current);
+        const destNode = audioContext.createMediaStreamDestination();
+        sourceNode.connect(destNode);
+        sourceNode.connect(audioContext.destination);
+        combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...destNode.stream.getAudioTracks()]);
+      } catch (_) {}
+    }
+
+    const mimeType = MediaRecorder.isTypeSupported('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')
+      ? 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"'
+      : 'video/webm';
+
+    const recorder = new MediaRecorder(combinedStream, { mimeType });
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: mimeType });
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = dlUrl;
+      a.download = `AI_Story_Shorts_${Date.now()}.mp4`;
+      a.click();
+      setIsRecording(false);
+      setRecordProgress(0);
+      handleStopPlayback();
+    };
+
+    recorder.start();
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+      await audioRef.current.play();
+      setIsPlaying(true);
+    }
+
+    const dur = totalDuration || 55;
+    const startTime = Date.now();
+    let active = true;
+
+    const renderLoop = () => {
+      if (!active) return;
+      const elapsed = (Date.now() - startTime) / 1000;
+      const progress = Math.min(1, elapsed / dur);
+      setRecordProgress(Math.floor(progress * 100));
+
+      ctx.fillStyle = "#030712";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let scIdx = 0;
+      if (sceneRanges.length > 0) {
+        const found = sceneRanges.findIndex(r => elapsed >= r.start && elapsed < r.end);
+        scIdx = found !== -1 ? found : sceneRanges.length - 1;
+      }
+
+      const rng = sceneRanges[scIdx];
+      const scProg = rng && rng.end > rng.start
+        ? Math.min(1, Math.max(0, (elapsed - rng.start) / (rng.end - rng.start)))
+        : 0;
+
+      const img = preloadedImages[scIdx];
+      if (img) {
+        const motion = result.scenes[scIdx]?.camera_motion || (scIdx % 2 === 0 ? 'zoom_in' : 'pan_left');
+        const { scale, tx, ty } = getCameraTransform(motion, scProg);
+        ctx.save();
+        ctx.translate(canvas.width / 2 + (tx / 100) * canvas.width, canvas.height / 2 + (ty / 100) * canvas.height);
+        ctx.scale(scale, scale);
+        const imgRatio = img.width / img.height;
+        const canvasRatio = canvas.width / canvas.height;
+        const drawW = imgRatio > canvasRatio ? canvas.height * imgRatio : canvas.width;
+        const drawH = imgRatio > canvasRatio ? canvas.height : canvas.width / imgRatio;
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+      }
+
+      const lineText = result.scenes[scIdx]?.text || "";
+      if (showSubtitleOverlay && lineText) {
+        const chunk = getActiveChunk(lineText, scProg, 2);
+        ctx.save();
+        ctx.font = "900 34px 'Plus Jakarta Sans', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "rgba(0,0,0,0.95)";
+        ctx.strokeText(chunk, canvas.width / 2, canvas.height * 0.78);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(chunk, canvas.width / 2, canvas.height * 0.78);
+        ctx.restore();
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(renderLoop);
+      } else {
+        active = false;
+        recorder.stop();
+      }
+    };
+    renderLoop();
+  };
+
+  const handleLoadFromHistory = (item: HistoryItem) => {
+    setResult(item.result);
+    setFormat(item.format);
+    setTopic(item.topic);
+    if (item.visualStyle) setVisualStyle(item.visualStyle);
+    setShowHistoryModal(false);
+    handleStopPlayback();
+    setActiveSceneIdx(0);
+    if (item.result.scenes?.[0]) {
+      setCurrentLineText(item.result.scenes[0].text);
+      const url = getMediaUrl(item.result.scenes[0], 0);
+      setMediaLayerA(url);
+      setMediaLayerB(url);
+      setActiveLayer('A');
+    }
+    handleAutoGenerateAudio(item.result.full_script, item.result);
+  };
+
+  const handleDeleteHistory = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const filtered = historyList.filter(h => h.id !== id);
+    setHistoryList(filtered);
+    localStorage.setItem('baylog_konon_history', JSON.stringify(filtered));
+  };
+
+  const handleUpdateSceneText = (index: number, newText: string) => {
+    if (!result) return;
+    const updated = [...result.scenes];
+    updated[index].text = newText;
+    setResult({ ...result, scenes: updated, full_script: updated.map(s => s.text).join(" ") });
+    if (activeSceneIdx === index) setCurrentLineText(newText);
+  };
+
+  const handleUpdateScenePrompt = (index: number, newPrompt: string) => {
+    if (!result) return;
+    const updated = [...result.scenes];
+    updated[index].ai_image_prompt = newPrompt;
+    setResult({ ...result, scenes: updated });
+    if (activeSceneIdx === index) {
+      const url = getMediaUrl(updated[index], index);
+      setMediaLayerA(url);
+      setMediaLayerB(url);
+    }
+  };
+
+  const copyToClipboard = (text: string, key: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  const curRange = sceneRanges[activeSceneIdx];
+  let liveSceneProgress = 0;
+  if (curRange && curRange.end > curRange.start) {
+    liveSceneProgress = Math.min(1, Math.max(0, (currentTime - curRange.start) / (curRange.end - curRange.start)));
+  }
+  const activeMotion = result?.scenes[activeSceneIdx]?.camera_motion || (activeSceneIdx % 2 === 0 ? 'zoom_in' : 'pan_left');
+  const camTransform = isPlaying ? getCameraTransform(activeMotion, liveSceneProgress) : { scale: 1.03, tx: 0, ty: 0 };
+
   return (
-    <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
-      <aside className="w-72 bg-white border-r border-slate-200 p-6 flex flex-col gap-6 shadow-sm z-10 overflow-y-auto">
-        <div className="font-black text-2xl flex items-center gap-3 text-indigo-600 px-2"><Wand2 size={28} /> BayLog AI</div>
-        <nav className="flex flex-col gap-2 mt-2">
-          <Button variant={activeSidebar === 'genLong' ? "default" : "ghost"} onClick={() => { setActiveSidebar('genLong'); setResult(null); }} className={`justify-start gap-4 py-6 ${activeSidebar === 'genLong' ? 'bg-indigo-600 text-white' : ''}`}><LayoutDashboard size={20}/> 1. Naskah (Long)</Button>
-          <Button variant={activeSidebar === 'genShorts' ? "default" : "ghost"} onClick={() => { setActiveSidebar('genShorts'); setResult(null); }} className={`justify-start gap-4 py-6 ${activeSidebar === 'genShorts' ? 'bg-indigo-600 text-white' : ''}`}><Zap size={20}/> 2. Naskah (Shorts)</Button>
-          <Button variant={activeSidebar === 'broll' ? "default" : "ghost"} onClick={() => setActiveSidebar('broll')} className={`justify-start gap-4 py-6 ${activeSidebar === 'broll' ? 'bg-indigo-600 text-white' : ''}`}><Clapperboard size={20}/> 3. Auto B-Roll</Button>
-          <Button variant={activeSidebar === 'reply' ? "default" : "ghost"} onClick={() => setActiveSidebar('reply')} className={`justify-start gap-4 py-6 ${activeSidebar === 'reply' ? 'bg-indigo-600 text-white' : ''}`}><MessageSquare size={20}/> 4. Auto-Reply</Button>
-          
-          <div className="h-px bg-slate-200 my-1"></div>
-          
-          <Button variant={activeSidebar === 'quiz' ? "default" : "ghost"} onClick={() => setActiveSidebar('quiz')} className={`justify-start gap-4 py-6 ${activeSidebar === 'quiz' ? 'bg-pink-500 text-white hover:bg-pink-600 shadow-md' : 'text-pink-600 hover:bg-pink-50 hover:text-pink-700'}`}>
-            <Heart size={20} className={activeSidebar === 'quiz' ? 'fill-white' : 'fill-pink-200'}/> Quiz Zazqya
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-black">
+
+      {/* HEADER */}
+      <header className="border-b border-slate-800 bg-slate-950/90 backdrop-blur sticky top-0 z-40 px-6 py-3 flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <BookOpen className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="font-extrabold text-base tracking-tight text-white">AI Story & Edukasi Studio</h1>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold uppercase tracking-wider flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3" />
+                100% AI Visual + Gemini TTS
+              </span>
+            </div>
+            <p className="text-xs text-slate-400">Gaya @kononkatanyaya & @theofficeexplainer (Voice Natural + Gambar AI Nyambung)</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowKeyPanel(!showKeyPanel)}
+            className={`border-slate-800 text-xs flex items-center gap-1.5 h-8 font-semibold ${
+              hfToken || pollinationsKey ? 'bg-emerald-950/40 text-emerald-300 border-emerald-700/50' : 'bg-amber-950/40 text-amber-300 border-amber-600/50'
+            }`}
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            {hfToken || pollinationsKey ? 'AI Gambar Key Aktif ✓' : 'Pasang HF_TOKEN Gratis'}
           </Button>
 
-          <Button variant={activeSidebar === 'memeClip' ? "default" : "ghost"} onClick={() => setActiveSidebar('memeClip')} className={`justify-start gap-4 py-6 ${activeSidebar === 'memeClip' ? 'bg-orange-500 text-white hover:bg-orange-600 shadow-md' : 'text-orange-600 hover:bg-orange-50 hover:text-orange-700'}`}>
-            <Flame size={20} className={activeSidebar === 'memeClip' ? 'fill-white' : 'fill-orange-200'}/> Meme Clip Campaign
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowHistoryModal(true)}
+            className="border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs flex items-center gap-1.5 h-8 font-semibold"
+          >
+            <History className="w-3.5 h-3.5 text-amber-400" />
+            Riwayat ({historyList.length})
           </Button>
 
-          <div className="h-px bg-slate-200 my-1"></div>
-          
-          <Button variant={activeSidebar === 'history' ? "default" : "ghost"} onClick={() => setActiveSidebar('history')} className={`justify-start gap-4 py-6 ${activeSidebar === 'history' ? 'bg-slate-800 text-white' : 'text-slate-500'}`}><Database size={20}/> Log Riwayat</Button>
-        </nav>
-      </aside>
+          <div className="bg-slate-900 p-1 rounded-xl border border-slate-800 flex items-center">
+            <button
+              onClick={() => setFormat('shorts')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                format === 'shorts' ? 'bg-amber-400 text-black shadow font-bold' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              Shorts (9:16)
+            </button>
+            <button
+              onClick={() => setFormat('long')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                format === 'long' ? 'bg-amber-400 text-black shadow font-bold' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Monitor className="w-3.5 h-3.5" />
+              YouTube (16:9)
+            </button>
+          </div>
 
-      <main className="flex-1 p-10 overflow-y-auto relative w-full">
-        <div className="max-w-5xl mx-auto pb-20">
-          
-          {activeSidebar === 'genLong' && (
-            <div className="w-full flex flex-col gap-6">
-              <div><h2 className="text-3xl font-black text-slate-800">Ide & Naskah (10 Menit)</h2></div>
-              <Card className="shadow-md border-none rounded-2xl bg-white"><CardContent className="flex flex-col md:flex-row gap-5 p-6">
-                  <div className="flex-1"><Input value={topic} onChange={e => setTopic(e.target.value)} placeholder="Topik Utama..." className="py-6 rounded-xl" /></div>
-                  <div className="flex-1"><Input value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Instruksi..." className="py-6 rounded-xl" /></div>
-                  <Button onClick={() => handleGenerateScript('long')} disabled={isLoading} className="bg-indigo-600 h-12 px-8 font-bold rounded-xl text-white">{isLoading ? "PROSES..." : "GENERATE"}</Button>
-              </CardContent></Card>
-              <ScriptRenderer result={result!} copied={copied} onCopy={handleCopy} />
+          {/* PILIHAN SUARA NATURAL: GEMINI 2.5 FLASH TTS & ELEVENLABS */}
+          <div className="bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center gap-2 text-xs">
+            <Volume2 className="w-4 h-4 text-amber-400" />
+            <select
+              value={selectedVoice}
+              onChange={(e) => setSelectedVoice(e.target.value)}
+              className="bg-transparent text-slate-200 font-medium focus:outline-none cursor-pointer"
+            >
+              <option value="gemini_puck" className="bg-slate-900">✨ Gemini TTS: Puck (Santai Shorts)</option>
+              <option value="gemini_charon" className="bg-slate-900">✨ Gemini TTS: Charon (Misteri/Konon)</option>
+              <option value="gemini_kore" className="bg-slate-900">✨ Gemini TTS: Kore (Edukasi Cewek)</option>
+              <option value="eleven_roger" className="bg-slate-900">🎙️ ElevenLabs: Roger (Casual)</option>
+              <option value="eleven_charlie" className="bg-slate-900">🎙️ ElevenLabs: Charlie (Energik)</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      {/* PANEL HF_TOKEN GRATIS */}
+      {showKeyPanel && (
+        <div className="bg-slate-900 border-b border-amber-500/30 px-6 py-4">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="text-xs text-slate-300 max-w-xl">
+              <strong className="text-amber-400">Wajib agar 8/8 Gambar 100% AI (Bukan Foto Fallback):</strong>
+              <p className="mt-1 text-slate-400">
+                Pollinations gratis tanpa key sekarang membatasi 1 gambar per 45 detik/IP. Buat token <strong>GRATIS</strong> di <strong>huggingface.co/settings/tokens</strong> (Read), lalu tempel di sini agar model <strong>FLUX.1-schnell</strong> menggambar semua adegan kartun AI dalam 3 detik!
+              </p>
             </div>
-          )}
-
-          {activeSidebar === 'genShorts' && (
-            <div className="w-full flex flex-col gap-6">
-              <div><h2 className="text-3xl font-black text-rose-600 flex items-center gap-2"><Zap/> Naskah Shorts (60 Detik)</h2></div>
-              <Card className="shadow-md border-none rounded-2xl bg-rose-50 border border-rose-100"><CardContent className="flex flex-col md:flex-row gap-5 p-6">
-                  <div className="flex-1"><Input value={topic} onChange={e => setTopic(e.target.value)} placeholder="Topik Viral..." className="py-6 rounded-xl border-rose-200" /></div>
-                  <div className="flex-1"><Input value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Instruksi..." className="py-6 rounded-xl border-rose-200" /></div>
-                  <Button onClick={() => handleGenerateScript('shorts')} disabled={isLoading} className="bg-rose-600 hover:bg-rose-700 h-12 px-8 font-bold rounded-xl text-white">{isLoading ? "PROSES..." : "BUAT SHORTS"}</Button>
-              </CardContent></Card>
-              <ScriptRenderer result={result!} copied={copied} onCopy={handleCopy} />
+            <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
+              <Input
+                type="password"
+                placeholder="Paste HF_TOKEN gratis (hf_...)"
+                value={hfToken}
+                onChange={(e) => saveApiKeys(e.target.value, pollinationsKey)}
+                className="h-8 text-xs bg-slate-950 border-slate-700 w-full sm:w-60"
+              />
+              <Button size="sm" onClick={() => setShowKeyPanel(false)} className="h-8 text-xs bg-amber-400 text-black font-bold">
+                Simpan
+              </Button>
             </div>
-          )}
+          </div>
+        </div>
+      )}
 
-          {activeSidebar === 'broll' && (
-            <div className="w-full flex flex-col gap-6">
+      {/* WORKSPACE */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        {/* KOLOM KIRI */}
+        <div className="lg:col-span-5 flex flex-col gap-5">
+          <Card className="bg-slate-900/80 border-slate-800 shadow-xl">
+            <CardContent className="p-5 flex flex-col gap-4">
+
               <div>
-                <h2 className="text-3xl font-black text-emerald-600 flex items-center gap-3"><Clapperboard/> Smart B-Roll Finder</h2>
-                <p className="text-slate-500 mt-1">Upload video AI Ibot, atau ketik kata kunci manual untuk dicarikan mentahan.</p>
+                <label className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5 block flex items-center gap-1.5">
+                  <BookOpen className="w-4 h-4 text-amber-400" />
+                  Topik Edukasi / Asal Usul / Cerita Konon
+                </label>
+                <Textarea
+                  placeholder="Contoh: Asal usul Wonogiri, atau Jalan sawah yang lampunya mengikuti langkahmu..."
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="bg-slate-950 border-slate-800 text-white placeholder:text-slate-500 focus:border-amber-400 min-h-[90px] text-sm resize-none rounded-xl"
+                />
               </div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                
-                <div className="col-span-1 flex flex-col gap-6">
-                  <div className="border-2 border-dashed border-emerald-300 bg-emerald-50/50 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-emerald-100 transition-colors" onClick={() => fileInputRef.current?.click()}>
-                    <input type="file" accept="video/mp4,video/quicktime" className="hidden" ref={fileInputRef} onChange={handleBRollUpload} />
-                    <span className="text-4xl mb-3">📥</span>
-                    <p className="text-sm font-bold text-emerald-700">Drop Video Curhatan</p>
-                    <p className="text-xs text-emerald-500 mt-1">AI akan nonton & cari visualnya</p>
-                  </div>
 
-                  <div className="bg-white border rounded-2xl p-4 shadow-sm">
-                    <p className="text-[11px] font-black text-slate-400 uppercase mb-3 flex items-center gap-2"><Search size={14}/> Cari Cepat (Manual)</p>
-                    <div className="flex flex-col gap-3">
-                      <Input value={manualBrollInput} onChange={(e) => setManualBrollInput(e.target.value)} placeholder="Contoh: dark street, hujan..." className="text-sm border-slate-300" />
-                      <Button onClick={handleManualBRollGenerate} className="bg-slate-800 hover:bg-slate-900 h-9 text-xs font-bold text-white w-full">Cari Mentahan</Button>
-                    </div>
-                  </div>
-
-                  {brollHistoryList.length > 0 && (
-                    <div className="bg-white border rounded-2xl p-4 shadow-sm">
-                      <p className="text-[11px] font-black text-slate-400 uppercase mb-3 flex items-center gap-2"><History size={14}/> Riwayat B-Roll</p>
-                      <div className="flex flex-col gap-2">
-                        {brollHistoryList.map(item => (
-                          <Button key={item.id} variant="outline" size="sm" onClick={() => handleRestoreHistory(item)} className="justify-start truncate w-full text-xs h-9 hover:border-emerald-400 hover:text-emerald-700 transition-colors">
-                            🎥 {item.title}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="col-span-1 lg:col-span-2">
-                  {analyzingBRoll && (<div className="h-[200px] flex flex-col items-center justify-center text-emerald-600 gap-4"><Loader2 size={40} className="animate-spin" /><p className="font-bold animate-pulse">Menonton video dan meracik prompt...</p></div>)}
-                  
-                  {brollKeywords.length > 0 && !analyzingBRoll && (
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border animate-in fade-in">
-                      <h3 className="text-base font-black text-slate-800 mb-4 border-b pb-3 uppercase flex items-center gap-2">
-                        <Check className="text-emerald-500" size={18}/> Rekomendasi B-Roll Siap Download:
-                      </h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        {brollKeywords.map((kw, i) => (
-                          <div key={i} className="bg-slate-50 p-4 rounded-xl border shadow-sm">
-                            <p className="text-[11px] font-black text-emerald-700 mb-2 uppercase text-center bg-emerald-100 py-1.5 rounded border border-emerald-200">{kw}</p>
-                            <AIVideo prompt={kw} index={`BROLL_${i+1}`} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {brollKeywords.length === 0 && !analyzingBRoll && (
-                    <div className="h-[300px] border-2 border-dashed border-slate-200 rounded-2xl flex items-center justify-center text-slate-400 text-sm font-medium">
-                      Pilih dari riwayat, drop video, atau ketik manual di samping.
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeSidebar === 'reply' && (
-            <div className="w-full flex flex-col gap-6">
-               <div><h2 className="text-3xl font-black text-blue-600 flex items-center gap-3"><MessageSquare/> AI Auto-Reply (Mandiri)</h2>
-               <p className="text-slate-500 mt-1">Balas komentar dari video lain tanpa harus membuat naskah.</p></div>
-              <Card className="border-2 border-blue-100 bg-white shadow-sm rounded-2xl max-w-2xl"><CardContent className="p-6">
-                  <Textarea className="w-full p-4 border border-blue-200 rounded-xl bg-slate-50 mb-4" rows={3} placeholder="Paste komentar penonton..." value={commentInput} onChange={(e) => setCommentInput(e.target.value)} />
-                  <Button onClick={handleGenerateStandaloneReply} disabled={isReplying || !commentInput} className="w-full bg-blue-600 h-12 rounded-xl text-white font-bold">{isReplying ? "Mikiri Balasan..." : "Generate Balasan"}</Button>
-              </CardContent></Card>
-              {replyResult && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl">
-                   <Card className="border-l-4 border-l-indigo-500"><CardContent className="p-4"><p className="text-[11px] font-black text-indigo-700 mb-2 uppercase">🎓 Edukatif</p><p className="text-sm font-medium text-slate-700">{replyResult.edukatif}</p></CardContent></Card>
-                   <Card className="border-l-4 border-l-yellow-500"><CardContent className="p-4"><p className="text-[11px] font-black text-yellow-700 mb-2 uppercase">☕ Santai (Asik)</p><p className="text-sm font-medium text-slate-700">{replyResult.asik}</p></CardContent></Card>
-                   <Card className="border-l-4 border-l-green-500"><CardContent className="p-4"><p className="text-[11px] font-black text-green-700 mb-2 uppercase">🙌 Singkat</p><p className="text-sm font-medium text-slate-700">{replyResult.singkat}</p></CardContent></Card>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeSidebar === 'quiz' && (
-            <div className="w-full flex flex-col gap-6 animate-in fade-in">
-               <div>
-                <h2 className="text-3xl font-black text-pink-600 flex items-center gap-3"><Heart className="fill-pink-600"/> Quiz Time for Zazqya!</h2>
-                <p className="text-pink-400 mt-1 font-medium">Buat tebak-tebakan dadakan buat ngetes seberapa kenal pacarmu.</p>
-              </div>
-              <Card className="border-2 border-pink-200 bg-pink-50 shadow-sm rounded-2xl max-w-2xl">
-                <CardContent className="p-6">
-                  <Input 
-                    value={quizTopic} 
-                    onChange={e => setQuizTopic(e.target.value)} 
-                    placeholder="Contoh topik: Hal yang bikin Bayu ngambek..." 
-                    className="py-6 rounded-xl border-pink-300 bg-white placeholder:text-pink-300 text-pink-700 font-medium mb-3" 
-                  />
-                  
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    <span className="text-xs font-bold text-pink-400 flex items-center mr-1">Ide Cepat:</span>
-                    <Button variant="outline" size="sm" onClick={() => setQuizTopic("Reward makanan enak dari Bayu setelah Zazqya selesai dan berani kontrol di RS")} className="text-xs border-pink-200 text-pink-600 hover:bg-pink-100 rounded-full h-7">
-                      🏥 Reward Habis Kontrol
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setQuizTopic("Tebak-tebakan hal absurd yang lagi dipikirin Zazqya pas nunggu antrean dokter")} className="text-xs border-pink-200 text-pink-600 hover:bg-pink-100 rounded-full h-7">
-                      💉 Bosen Nunggu Dokter
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setQuizTopic("Tebak kelakuan konyol Bayu kalau lagi nemenin Zazqya")} className="text-xs border-pink-200 text-pink-600 hover:bg-pink-100 rounded-full h-7">
-                      💑 Tebak Kelakuan Bayu
-                    </Button>
-                  </div>
-
-                  <Button onClick={handleGenerateQuiz} disabled={isQuizzing} className="w-full bg-pink-500 hover:bg-pink-600 h-12 rounded-xl text-white font-bold shadow-md">
-                    {isQuizzing ? <><Sparkles className="animate-pulse mr-2"/> Meracik Kuis Cinta...</> : <><Sparkles className="mr-2"/> Buat Pertanyaan!</>}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {quizResult && (
-                <div className="max-w-2xl animate-in slide-in-from-bottom-4">
-                  <Card className="border-2 border-pink-300 shadow-xl overflow-hidden rounded-3xl">
-                    <div className="bg-pink-500 p-6 text-center text-white">
-                      <p className="text-sm font-bold tracking-widest text-pink-200 mb-2 uppercase">Pertanyaan Untukmu</p>
-                      <h3 className="text-2xl font-black leading-snug">"{quizResult.question}"</h3>
-                    </div>
-                    <CardContent className="p-6 bg-white flex flex-col gap-3">
-                      {quizResult.options.map((opt, i) => (
-                        <div key={i} className={`p-4 rounded-xl border-2 text-sm font-bold transition-all ${showAnswer && opt.startsWith(quizResult.correct_answer) ? 'bg-green-100 border-green-500 text-green-800' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
-                          {opt}
-                          {showAnswer && opt.startsWith(quizResult.correct_answer) && <Check className="inline-block ml-2 text-green-600" size={18}/>}
-                        </div>
-                      ))}
-                      
-                      {!showAnswer ? (
-                        <Button onClick={() => setShowAnswer(true)} className="mt-4 w-full h-12 bg-slate-800 hover:bg-slate-900 rounded-xl font-bold text-white">
-                          Buka Kunci Jawaban 🔓
-                        </Button>
-                      ) : (
-                        <div className="mt-6 p-5 bg-pink-50 border border-pink-200 rounded-2xl text-center animate-in zoom-in">
-                          <p className="text-xs font-black text-pink-400 uppercase tracking-widest mb-1">Pesan Buat Zazqya:</p>
-                          <p className="text-lg font-bold text-pink-600 italic">"{quizResult.sweet_message}"</p>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeSidebar === 'memeClip' && (
-            <div className="w-full flex flex-col gap-6 animate-in fade-in">
+              {/* GAYA GAMBAR AI */}
               <div>
-                <h2 className="text-3xl font-black text-orange-600 flex items-center gap-3"><Flame/> Meme Clip Campaign</h2>
-                <p className="text-slate-500 mt-1">Upload footage mentahan campaign, AI cariin momen paling lucu/reaksi buat diclip gaya meme/santai.</p>
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-                <div className="col-span-1 flex flex-col gap-6">
-                  <div className="bg-white border rounded-2xl p-4 shadow-sm">
-                    <p className="text-[11px] font-black text-slate-400 uppercase mb-3 flex items-center gap-2"><ClipboardPaste size={14}/> Brief Campaign (Opsional)</p>
-                    <Textarea
-                      value={campaignBrief}
-                      onChange={(e) => setCampaignBrief(e.target.value)}
-                      placeholder="Contoh: wajib pakai audio resmi, hook 2 detik, tema villain/dark edit..."
-                      className="text-sm border-slate-300 min-h-[90px]"
-                    />
-                  </div>
-
-                  <div className="border-2 border-dashed border-orange-300 bg-orange-50/50 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-orange-100 transition-colors" onClick={() => memeFileInputRef.current?.click()}>
-                    <input type="file" accept="video/mp4,video/quicktime" className="hidden" ref={memeFileInputRef} onChange={handleMemeClipUpload} />
-                    <span className="text-4xl mb-3">🔥</span>
-                    <p className="text-sm font-bold text-orange-700">Drop Footage Campaign</p>
-                    <p className="text-xs text-orange-500 mt-1">AI nonton & cariin momen paling worth di-clip</p>
-                  </div>
-
-                  {memeVideoPreview && (
-                    <div className="rounded-xl overflow-hidden border-2 border-slate-800 bg-black">
-                      <video src={memeVideoPreview} controls className="w-full max-h-[220px]" />
-                    </div>
-                  )}
-
-                  {memeHistoryList.length > 0 && (
-                    <div className="bg-white border rounded-2xl p-4 shadow-sm">
-                      <p className="text-[11px] font-black text-slate-400 uppercase mb-3 flex items-center gap-2"><History size={14}/> Riwayat Meme Clip</p>
-                      <div className="flex flex-col gap-2">
-                        {memeHistoryList.map(item => (
-                          <Button key={item.id} variant="outline" size="sm" onClick={() => handleRestoreHistory(item)} className="justify-start truncate w-full text-xs h-9 hover:border-orange-400 hover:text-orange-700 transition-colors">
-                            🔥 {item.title}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="col-span-1 lg:col-span-2">
-                  {analyzingMeme && (<div className="h-[200px] flex flex-col items-center justify-center text-orange-600 gap-4"><Loader2 size={40} className="animate-spin" /><p className="font-bold animate-pulse">Nonton footage dan nyari momen paling receh...</p></div>)}
-
-                  {memeResult && !analyzingMeme && (
-                    <div className="flex flex-col gap-5 animate-in fade-in">
-                      <Card className="border-2 border-orange-300 bg-orange-50 shadow-sm rounded-2xl">
-                        <CardContent className="p-5">
-                          <p className="text-[11px] font-black text-orange-500 uppercase mb-2 flex items-center gap-2"><Flame size={14}/> Hook Caption (2 Detik Pertama)</p>
-                          <p className="text-lg font-black text-slate-800">"{memeResult.hook_caption}"</p>
-                          <Button variant="outline" size="sm" onClick={() => handleCopy(memeResult.hook_caption, 'hook')} className="mt-3 h-8 text-xs">
-                            {copied['hook'] ? <Check size={14} className="mr-1"/> : <Copy size={14} className="mr-1"/>} Copy Hook
-                          </Button>
-                        </CardContent>
-                      </Card>
-
-                      <Card className="border shadow-sm rounded-2xl">
-                        <CardContent className="p-5">
-                          <p className="text-[11px] font-black text-slate-400 uppercase mb-3">Momen Terbaik Buat Di-clip</p>
-                          <div className="flex flex-col gap-3">
-                            {memeResult.highlight_moments.map((m, i) => (
-                              <div key={i} className="bg-slate-50 border rounded-xl p-4">
-                                <div className="flex items-center justify-between mb-1">
-                                  <span className="text-xs font-black text-orange-600 bg-orange-100 px-2 py-1 rounded">{m.timestamp}</span>
-                                </div>
-                                <p className="text-sm text-slate-600 mt-2">{m.why}</p>
-                                <p className="text-sm font-bold text-slate-800 mt-2">Overlay: "{m.overlay_text}"</p>
-                              </div>
-                            ))}
-                          </div>
-
-                          <Button
-                            onClick={handleAutoCut}
-                            disabled={isCutting || !memeVideoFile}
-                            className="w-full mt-4 h-11 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl"
-                          >
-                            {isCutting ? <><Loader2 size={16} className="animate-spin mr-2"/> {cutProgress || 'Memotong...'}</> : <><Scissors size={16} className="mr-2"/> Potong Otomatis Jadi Bahan CapCut</>}
-                          </Button>
-                          {!memeVideoFile && <p className="text-xs text-slate-400 mt-2 text-center">Upload ulang videonya di panel kiri kalau mau motong otomatis (video asli belum ke-load dari riwayat).</p>}
-
-                          {cutClips.length > 0 && (
-                            <div className="mt-5 flex flex-col gap-3 animate-in fade-in">
-                              <p className="text-[11px] font-black text-slate-400 uppercase">Hasil Potongan (Siap Import ke CapCut)</p>
-                              {cutClips.map((clip, i) => (
-                                <div key={i} className="border rounded-xl p-3 flex items-center gap-3 bg-white">
-                                  {clip.ok ? (
-                                    <>
-                                      <video src={clip.url} className="w-24 h-16 object-cover rounded-lg border" muted />
-                                      <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-bold text-slate-700 truncate">{clip.label}</p>
-                                        <p className="text-[11px] text-slate-400 truncate">{clip.overlayText}</p>
-                                      </div>
-                                      <Button size="sm" onClick={() => handleDownloadClip(clip, i)} className="bg-slate-900 hover:bg-slate-800 text-white h-8 text-xs">
-                                        <Download size={14} className="mr-1"/> Download
-                                      </Button>
-                                    </>
-                                  ) : (
-                                    <p className="text-xs text-red-500">{clip.label}: {clip.error}</p>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-
-                      <Card className="border shadow-sm rounded-2xl">
-                        <CardContent className="p-5 flex flex-col gap-4">
-                          <div>
-                            <p className="text-[11px] font-black text-slate-400 uppercase mb-2">Caption Posting</p>
-                            <p className="text-sm text-slate-700">{memeResult.meme_caption}</p>
-                            <Button variant="outline" size="sm" onClick={() => handleCopy(memeResult.meme_caption, 'memeCaption')} className="mt-3 h-8 text-xs">
-                              {copied['memeCaption'] ? <Check size={14} className="mr-1"/> : <Copy size={14} className="mr-1"/>} Copy Caption
-                            </Button>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-black text-slate-400 uppercase mb-2">Saran Sound Effect</p>
-                            <p className="text-sm text-slate-700">{memeResult.sound_effect_suggestion}</p>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-black text-slate-400 uppercase mb-2 flex items-center gap-1"><Hash size={14}/> Hashtags</p>
-                            <div className="flex flex-wrap gap-2">
-                              {memeResult.hashtags.map((tag, i) => (
-                                <span key={i} className="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">{tag}</span>
-                              ))}
-                            </div>
-                            <Button variant="outline" size="sm" onClick={() => handleCopy(memeResult.hashtags.join(' '), 'memeTags')} className="mt-3 h-8 text-xs">
-                              {copied['memeTags'] ? <Check size={14} className="mr-1"/> : <Copy size={14} className="mr-1"/>} Copy Hashtags
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  )}
-
-                  {!memeResult && !analyzingMeme && (
-                    <div className="h-[300px] border-2 border-dashed border-slate-200 rounded-2xl flex items-center justify-center text-slate-400 text-sm font-medium">
-                      Isi brief campaign (opsional), lalu drop footage di samping.
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeSidebar === 'history' && (
-            <div className="w-full flex flex-col gap-6 animate-in fade-in">
-              <div>
-                <h2 className="text-3xl font-black text-slate-800 flex items-center gap-3"><Database/> Database Riwayat (Maks 10)</h2>
-                <p className="text-slate-500 mt-1">Data lama akan otomatis terhapus jika sudah melewati batas 10 riwayat agar sistem tetap ringan.</p>
-              </div>
-
-              {globalHistory.length === 0 ? (
-                <div className="bg-white border-2 border-dashed p-10 text-center rounded-2xl text-slate-400">Belum ada riwayat aktivitas. Mulai generate sesuatu!</div>
-              ) : (
-                <div className="grid grid-cols-1 gap-4">
-                  {globalHistory.map((item) => (
-                    <Card key={item.id} onClick={() => handleRestoreHistory(item)} className="shadow-sm border border-slate-200 cursor-pointer hover:bg-slate-100 hover:border-slate-300 transition-all group">
-                      <CardContent className="p-5 flex items-start gap-4">
-                        <div className={`p-3 rounded-lg text-white font-bold text-xs uppercase tracking-wider ${item.type === 'Long' ? 'bg-indigo-600' : item.type === 'Shorts' ? 'bg-rose-600' : item.type === 'B-Roll' ? 'bg-emerald-600' : item.type === 'Quiz' ? 'bg-pink-500' : item.type === 'MemeClip' ? 'bg-orange-500' : 'bg-blue-600'}`}>
-                          {item.type}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-bold text-slate-800 truncate text-lg group-hover:text-indigo-600 transition-colors">{item.title}</p>
-                          <p className="text-slate-500 text-sm mt-1 line-clamp-2">{item.preview}</p>
-                        </div>
-                        <div className="flex flex-col items-end justify-center">
-                          <div className="text-xs font-bold text-slate-400 whitespace-nowrap mb-2">{item.timestamp}</div>
-                          <div className="text-[10px] font-bold text-indigo-500 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">Buka <ArrowRight size={12}/></div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                <span className="text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
+                  <Palette className="w-3.5 h-3.5 text-amber-400" />
+                  Gaya Gambar AI (100% Generate AI):
+                </span>
+                <div className="grid grid-cols-1 gap-2">
+                  {AI_VISUAL_STYLES.map((st) => (
+                    <button
+                      key={st.id}
+                      onClick={() => setVisualStyle(st.id)}
+                      className={`p-2.5 rounded-xl border text-left transition flex items-center justify-between ${
+                        visualStyle === st.id
+                          ? 'border-amber-400 bg-amber-400/15 text-white'
+                          : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <span className="text-xs font-bold">{st.label}</span>
+                      <span className="text-[10px] text-slate-400">{st.desc}</span>
+                    </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="bg-slate-950 p-3 rounded-xl border border-emerald-900/40 flex items-center gap-2.5">
+                <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="text-xs text-emerald-200 font-medium">{ttsStatusNotice}</span>
+              </div>
+
+              {/* PRESET */}
+              <div>
+                <span className="text-xs font-semibold text-slate-400 mb-2 block">
+                  Pilih Contoh Topik Populer:
+                </span>
+                <div className="grid grid-cols-1 gap-2 max-h-[190px] overflow-y-auto pr-1">
+                  {EDU_PRESETS.map((p, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setTopic(p.topic)}
+                      className={`text-left p-2.5 rounded-xl border text-xs transition flex flex-col gap-1 ${
+                        topic === p.topic
+                          ? 'border-amber-400 bg-amber-400/10 text-white'
+                          : 'border-slate-800 bg-slate-950/60 hover:bg-slate-800/80 text-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-white">{p.title}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono shrink-0">
+                          {p.category}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-slate-400 line-clamp-1">{p.topic}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <Button
+                onClick={handleGenerateScript}
+                disabled={isGenerating || audioLoading}
+                className="w-full h-12 bg-gradient-to-r from-yellow-400 via-amber-500 to-orange-500 hover:from-yellow-300 hover:to-orange-400 text-black font-extrabold rounded-xl shadow-lg shadow-amber-500/20 text-sm flex items-center justify-center gap-2"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Merangkai Cerita & Prompt AI...
+                  </>
+                ) : audioLoading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Menyintesis Suara Gemini TTS...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-5 h-5" />
+                    ⚡ Buat Video AI Edukasi
+                  </>
+                )}
+              </Button>
+
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* KOLOM KANAN: PLAYER 100% GAMBAR AI + ANIMASI KAMERA */}
+        <div className="lg:col-span-7 flex flex-col gap-5">
+
+          <Card className="bg-slate-900/80 border-slate-800 shadow-xl overflow-hidden">
+            <CardContent className="p-5 flex flex-col items-center">
+
+              {visualFallbackNotice && !hfToken && !pollinationsKey && (
+                <div
+                  onClick={() => setShowKeyPanel(true)}
+                  className="w-full max-w-[540px] mb-3 p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-[11px] text-amber-200 flex items-center gap-2 cursor-pointer hover:bg-amber-900/50"
+                >
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>
+                    Server Pollinations gratis sedang kena limit IP 45 detik, jadi sebagian gambar pakai fallback foto. <strong>Klik di sini untuk pasang HF_TOKEN gratis</strong> agar 8/8 gambar 100% Kartun AI!
+                  </span>
+                </div>
+              )}
+
+              {/* PLAYER AREA */}
+              <div
+                className={`relative bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center transition-all ${
+                  format === 'shorts' ? 'w-[280px] h-[498px]' : 'w-full max-w-[540px] h-[304px]'
+                }`}
+              >
+                <img
+                  src={mediaLayerA || DEFAULT_MEDIA}
+                  alt="AI Scene A"
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                    activeLayer === 'A' ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                  }`}
+                  style={
+                    activeLayer === 'A'
+                      ? { transform: `scale(${camTransform.scale}) translate(${camTransform.tx}%, ${camTransform.ty}%)` }
+                      : undefined
+                  }
+                />
+                <img
+                  src={mediaLayerB || DEFAULT_MEDIA}
+                  alt="AI Scene B"
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                    activeLayer === 'B' ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                  }`}
+                  style={
+                    activeLayer === 'B'
+                      ? { transform: `scale(${camTransform.scale}) translate(${camTransform.tx}%, ${camTransform.ty}%)` }
+                      : undefined
+                  }
+                />
+
+                <canvas
+                  ref={particleCanvasRef}
+                  width={format === 'shorts' ? 280 : 540}
+                  height={format === 'shorts' ? 498 : 304}
+                  className="absolute inset-0 w-full h-full pointer-events-none z-20"
+                />
+
+                <div className="absolute inset-0 bg-radial-gradient from-transparent via-transparent to-black/45 pointer-events-none z-20" />
+
+                {/* SUBTITLE 1-2 KATA OUTLINE HITAM (PERSIS @kononkatanyaya "dan satu") */}
+                {showSubtitleOverlay && (
+                  <div className="absolute inset-x-4 bottom-20 flex items-center justify-center pointer-events-none z-30 select-none">
+                    {currentLineText ? (
+                      <p
+                        className="text-center font-black text-white text-[18px] md:text-[20px] tracking-tight leading-none drop-shadow-[0_3px_4px_rgba(0,0,0,0.95)]"
+                        style={{
+                          fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif',
+                          WebkitTextStroke: '1.2px rgba(0, 0, 0, 0.95)'
+                        }}
+                      >
+                        {getActiveChunk(currentLineText, liveSceneProgress, 2)}
+                      </p>
+                    ) : (
+                      result && (
+                        <div className="text-slate-300 text-xs font-bold">
+                          Klik Putar
+                        </div>
+                      )
+                    )}
+                  </div>
+                )}
+
+                {result && result.scenes && (
+                  <div className="absolute top-3 left-3 bg-black/60 backdrop-blur text-[10px] font-mono px-2 py-0.5 rounded text-amber-300 border border-amber-500/30 z-30">
+                    Scene {activeSceneIdx + 1}/{result.scenes.length} • {activeMotion}
+                  </div>
+                )}
+
+                <audio
+                  ref={audioRef}
+                  onEnded={handleStopPlayback}
+                  crossOrigin="anonymous"
+                />
+              </div>
+
+              {/* CONTROLS */}
+              <div className="w-full max-w-[540px] mt-4 flex items-center justify-between gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                <div className="flex items-center gap-2">
+                  <Button
+                    onClick={() => {
+                      if (!audioUrl && result) {
+                        handleAutoGenerateAudio(result.full_script, result);
+                      } else {
+                        togglePlay();
+                      }
+                    }}
+                    disabled={!result || audioLoading}
+                    size="sm"
+                    className="bg-amber-400 hover:bg-amber-300 text-black rounded-lg px-4 h-9 font-extrabold flex items-center gap-1.5 shadow-lg shadow-amber-500/20"
+                  >
+                    {audioLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Menyiapkan Suara...
+                      </>
+                    ) : isPlaying ? (
+                      <>
+                        <Pause className="w-4 h-4" />
+                        Pause
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-4 h-4 fill-black" />
+                        Putar Video
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    onClick={handleRestart}
+                    disabled={!result}
+                    variant="outline"
+                    size="sm"
+                    className="border-slate-800 hover:bg-slate-800 text-slate-300 h-9"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                <button
+                  onClick={() => setShowSubtitleOverlay(!showSubtitleOverlay)}
+                  className={`h-9 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition ${
+                    showSubtitleOverlay
+                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
+                      : 'border-slate-800 bg-slate-900 text-slate-400'
+                  }`}
+                >
+                  {showSubtitleOverlay ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                  Subtitle
+                </button>
+
+                <Button
+                  onClick={handleExportVideo}
+                  disabled={!result || isRecording}
+                  size="sm"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-3.5 h-9 font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20"
+                >
+                  {isRecording ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Export {recordProgress}%
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-4 h-4" />
+                      Export MP4
+                    </>
+                  )}
+                </Button>
+              </div>
+
+            </CardContent>
+          </Card>
+
+          {/* EDITOR ADEGAN */}
+          {result && (
+            <Card className="bg-slate-900/80 border-slate-800 shadow-xl">
+              <CardContent className="p-5 flex flex-col gap-4">
+
+                <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                  {result.scenes.map((sc, idx) => (
+                    <div
+                      key={idx}
+                      className={`p-3 rounded-xl border transition flex flex-col gap-2 ${
+                        activeSceneIdx === idx
+                          ? 'border-amber-400 bg-amber-950/20'
+                          : 'border-slate-800 bg-slate-950'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <span className="text-[11px] font-mono text-amber-400 font-bold">
+                          [Adegan {idx + 1}] {sc.section_label && `• ${sc.section_label}`}
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono">
+                          {sc.camera_motion || 'zoom_in'}
+                        </span>
+                      </div>
+
+                      <Input
+                        value={sc.text}
+                        onChange={(e) => handleUpdateSceneText(idx, e.target.value)}
+                        className="h-9 text-xs bg-slate-900 border-slate-800 text-white focus:border-amber-400 font-medium"
+                      />
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] text-slate-400 shrink-0">Prompt AI:</span>
+                        <Input
+                          value={sc.ai_image_prompt || sc.visual_keyword}
+                          onChange={(e) => handleUpdateScenePrompt(idx, e.target.value)}
+                          className="h-6 text-[10px] bg-slate-900 border-slate-800 text-slate-300 font-mono"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* METADATA */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-bold text-slate-400">Judul YouTube</span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => copyToClipboard(result.youtube_title, 'yt_title')}
+                        className="h-6 text-[10px] text-slate-300 hover:text-white"
+                      >
+                        {copiedKey === 'yt_title' ? <Check className="w-3 h-3 text-emerald-400 mr-1" /> : <Copy className="w-3 h-3 mr-1" />}
+                        Salin
+                      </Button>
+                    </div>
+                    <p className="text-xs text-white font-semibold truncate bg-slate-950 p-2 rounded-lg border border-slate-800">
+                      {result.youtube_title}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase font-bold text-slate-400">Tags / Hashtags</span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => copyToClipboard(result.youtube_tags, 'tags')}
+                        className="h-6 text-[10px] text-slate-300 hover:text-white"
+                      >
+                        {copiedKey === 'tags' ? <Check className="w-3 h-3 text-emerald-400 mr-1" /> : <Copy className="w-3 h-3 mr-1" />}
+                        Salin
+                      </Button>
+                    </div>
+                    <p className="text-xs text-slate-400 font-mono truncate bg-slate-950 p-2 rounded-lg border border-slate-800">
+                      {result.youtube_tags}
+                    </p>
+                  </div>
+                </div>
+
+              </CardContent>
+            </Card>
+          )}
+
+        </div>
+
+      </main>
+
+      {/* MODAL RIWAYAT */}
+      {showHistoryModal && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <History className="w-4 h-4 text-amber-400" />
+                <h3 className="font-bold text-sm text-white">Riwayat Video AI</h3>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowHistoryModal(false)}
+                className="h-7 text-xs text-slate-400 hover:text-white"
+              >
+                Tutup
+              </Button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-2 flex-1">
+              {historyList.length === 0 ? (
+                <div className="text-center py-8 text-xs text-slate-500">
+                  Belum ada riwayat tersimpan.
+                </div>
+              ) : (
+                historyList.map((item) => (
+                  <div
+                    key={item.id}
+                    onClick={() => handleLoadFromHistory(item)}
+                    className="p-3 rounded-xl border border-slate-800 bg-slate-950 hover:bg-slate-800/60 transition cursor-pointer flex items-center justify-between gap-3 group"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
+                          {item.format.toUpperCase()}
+                        </span>
+                        <span className="text-[10px] text-slate-500">{item.timestamp}</span>
+                      </div>
+                      <h4 className="font-bold text-xs text-white truncate">{item.title}</h4>
+                      <p className="text-[11px] text-slate-400 truncate mt-0.5">{item.topic}</p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleLoadFromHistory(item);
+                        }}
+                        className="h-7 text-[11px] bg-amber-400 hover:bg-amber-300 text-black font-bold flex items-center gap-1 px-2.5 rounded-lg shrink-0"
+                      >
+                        <Play className="w-3 h-3 fill-black" />
+                        Buka
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={(e) => handleDeleteHistory(item.id, e)}
+                        className="h-7 w-7 p-0 text-slate-500 hover:text-red-400"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ))
               )}
             </div>
-          )}
+          </div>
         </div>
-      </main>
+      )}
+
     </div>
   )
 }

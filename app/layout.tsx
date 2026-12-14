@@ -5,8 +5,8 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'BayLog V2 - Studio',
-  description: 'AI Documentary Automation System',
+  title: 'AI Creator Studio - 1-Click Viral Shorts & Reels',
+  description: 'Pabrik Konten Video Otomatis untuk YouTube Shorts dan Facebook Reels',
 }
 
 export default function RootLayout({
@@ -15,8 +15,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    // Tambahkan suppressHydrationWarning di html dan body
-    <html lang="en" suppressHydrationWarning>
+    <html lang="id" suppressHydrationWarning>
       <body className={inter.className} suppressHydrationWarning>
         {children}
       </body>
