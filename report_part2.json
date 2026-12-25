@@ -1,0 +1,159 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "selected": [],
+  "rejected": [
+    {
+      "start_sec": 2160,
+      "end_sec": 2198.5,
+      "duration_sec": 38.5,
+      "archetype": "comedy_banter",
+      "clean_title": "Pertempuran sengit dan momen respawn",
+      "summary_id": "Streamer kebingungan dengan mekanik game dan aura, lalu berteriak saat berhasil menghadapi musuh dan respawn.",
+      "scores": {
+        "gameplay": 6,
+        "emotion": 6,
+        "story_arc": 5,
+        "anti_alay": 7
+      },
+      "lexical": {
+        "wordCount": 78,
+        "lexicalDiversity": 0.73,
+        "topWord": "mampus",
+        "topWordCount": 3,
+        "maxGapSec": 7.84
+      },
+      "total_score": 5.12,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "alur/story arc lemah (5/10)",
+        "Terdapat jeda diam yang terlalu panjang dan alur obrolan yang kurang fokus, sehingga tidak memenuhi standar kualitas tinggi untuk di-posting.",
+        "skor akhir 5.12 < batas minimum 5.5",
+        "jeda hening panjang (7.84s)"
+      ]
+    },
+    {
+      "start_sec": 2428,
+      "end_sec": 2470,
+      "duration_sec": 42,
+      "archetype": "hype_clutch",
+      "clean_title": "menjajal mode permainan baru bola",
+      "summary_id": "Streamer mencoba mode permainan baru bertema sepak bola dan antusias mencetak gol.",
+      "scores": {
+        "gameplay": 5,
+        "emotion": 6,
+        "story_arc": 5,
+        "anti_alay": 7
+      },
+      "lexical": {
+        "wordCount": 89,
+        "lexicalDiversity": 0.56,
+        "topWord": "bola",
+        "topWordCount": 5,
+        "maxGapSec": 7.16
+      },
+      "total_score": 4.84,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "alur/story arc lemah (5/10)",
+        "Konten tidak memiliki struktur cerita yang kuat, terpotong di tengah kalimat, dan gameplay terasa kurang greget untuk standar klip premium.",
+        "skor akhir 4.84 < batas minimum 5.5",
+        "jeda hening panjang (7.16s)"
+      ]
+    },
+    {
+      "start_sec": 3694.2,
+      "end_sec": 3740,
+      "duration_sec": 45.8,
+      "archetype": "comedy_banter",
+      "clean_title": "emosi menghadapi pemain toxic",
+      "summary_id": "Streamer meluapkan kekesalan dengan kata-kata kasar saat mengincar pemain lain dalam game.",
+      "scores": {
+        "gameplay": 5,
+        "emotion": 6,
+        "story_arc": 5,
+        "anti_alay": 3
+      },
+      "lexical": {
+        "wordCount": 109,
+        "lexicalDiversity": 0.43,
+        "topWord": "bunuh",
+        "topWordCount": 9,
+        "maxGapSec": 6.92
+      },
+      "total_score": 2.84,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "alur/story arc lemah (5/10)",
+        "terasa alay/spam (3/10)",
+        "Terlalu banyak toxic language dan repetisi kata kasar yang tidak bernilai tonton tinggi, kurang memenuhi standar elegan.",
+        "skor akhir 2.84 < batas minimum 5.5",
+        "variasi kata rendah (0.43)",
+        "jeda hening panjang (6.92s)"
+      ]
+    },
+    {
+      "start_sec": 3242.4,
+      "end_sec": 3265,
+      "duration_sec": 22.6,
+      "archetype": "hype_clutch",
+      "clean_title": "",
+      "summary_id": "Streamer berselebrasi atas kemenangan beruntun dan meminta doa dari penonton.",
+      "scores": {
+        "gameplay": 2,
+        "emotion": 3,
+        "story_arc": 2,
+        "anti_alay": 4
+      },
+      "lexical": {
+        "wordCount": 71,
+        "lexicalDiversity": 0.54,
+        "topWord": "butuh",
+        "topWordCount": 4,
+        "maxGapSec": 10.28
+      },
+      "total_score": 1.84,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "visual dominan lobby/rewards/menu pasca-match",
+        "aksi gameplay kurang (2/10)",
+        "alur/story arc lemah (2/10)",
+        "terasa alay/spam (4/10)",
+        "Klip ini lebih fokus pada selebrasi kemenangan dan lobi/pamer streak, minim aksi gameplay nyata yang menegangkan, serta terdapat unsur pengulangan dan jeda yang panjang.",
+        "skor akhir 1.84 < batas minimum 5.5",
+        "jeda hening panjang (10.28s)"
+      ]
+    },
+    {
+      "start_sec": 3000.8,
+      "end_sec": 3058.8,
+      "duration_sec": 58,
+      "archetype": "comedy_banter",
+      "clean_title": "frustrasi menghadapi pemain lain",
+      "summary_id": "Streamer melontarkan kata-kata kasar dan repetitif karena merasa diincar oleh pemain lain dalam game.",
+      "scores": {
+        "gameplay": 3,
+        "emotion": 4,
+        "story_arc": 3,
+        "anti_alay": 2
+      },
+      "lexical": {
+        "wordCount": 143,
+        "lexicalDiversity": 0.4,
+        "topWord": "enggak",
+        "topWordCount": 16,
+        "maxGapSec": 7.8
+      },
+      "total_score": 0,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "aksi gameplay kurang (3/10)",
+        "alur/story arc lemah (3/10)",
+        "terasa alay/spam (2/10)",
+        "Banyak repetisi kata, toxic berlebihan, dan tidak memiliki nilai hiburan yang elegan sesuai standar anti-alay.",
+        "skor akhir 0 < batas minimum 5.5",
+        "kata \"enggak\" berulang (16x) / repetitif",
+        "jeda hening panjang (7.8s)"
+      ]
+    }
+  ]
+}

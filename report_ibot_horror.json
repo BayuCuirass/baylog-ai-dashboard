@@ -1,0 +1,354 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "profile": "horror",
+  "selected": [
+    {
+      "start_sec": 2920,
+      "end_sec": 2950.5,
+      "duration_sec": 30.5,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Jumpscare game horor bikin jantungan",
+      "summary_id": "Pemain mengalami jumpscare yang sangat mengejutkan dan langsung meluapkan emosi serta kekesalannya terhadap game.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 9,
+        "comedy_relate": 7.5,
+        "pacing": 8.5
+      },
+      "lexical": {
+        "wordCount": 80,
+        "wordsPerMin": 137,
+        "panicHits": 2,
+        "postMatchHits": 0,
+        "maxGapSec": 2.84
+      },
+      "excerpt": "Bangsat. Bangsat. Ibot. Monyet noh. Belakang lu pintu. Muka lu noh nongol noh. Muka lu nongol dari selangkangan noh. Muka lu kayak bentuknya noh. Babi lu Bryan lu ya. Anjing lu kagak ada benar-benarnya lu. jump scare-nya enggak sehat banget, cok. Tutup lagi pi",
+      "total_score": 8.25,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 2304,
+      "end_sec": 2351,
+      "duration_sec": 47,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Boneka misterius dan teror tak terduga",
+      "summary_id": "Pemain game horor mengalami momen menegangkan saat boneka berpindah tempat dan kemunculan penampakan tak terduga.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 6.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 51,
+        "wordsPerMin": 60,
+        "panicHits": 2,
+        "postMatchHits": 0,
+        "maxGapSec": 7.04
+      },
+      "excerpt": "Ya, itu pindah tadi bonekanya ya. Habis naik tangga lihat kiri. Wah, naik tangga nih. Kiri nih. Wah. Oke. Aman ya. bisa ada boneka lagi cok. Lu lihat L di kanan bawah anjing. Lah mana TV? Mana? Oh my god. Si d capek Wah aman gimik. Asli gua gak takut kok.",
+      "total_score": 7.77,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 3071.2,
+      "end_sec": 3106.4,
+      "duration_sec": 35.2,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "ketakutan main game horor",
+      "summary_id": "Pemain merasa sangat ketakutan dan meminta untuk berhenti memainkan game horor.",
+      "scores": {
+        "story_arc": 7.5,
+        "emotion": 8.5,
+        "comedy_relate": 7,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 80,
+        "wordsPerMin": 136,
+        "panicHits": 4,
+        "postMatchHits": 0,
+        "maxGapSec": 3.8
+      },
+      "excerpt": "di sini kah? What the this chill? What the Wah, feeling gua mengatakan enggak enak, cok, di sini, cok. Sumpah, cok. Cok, udah cok, udah cok, udah ya, udah. Eh, cok, mohon udah udah. Bang Ed, udah enggak kuat, Bang. Tolong, Bang Ed, main yang lain aja, Bang Ed.",
+      "total_score": 7.75,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1642,
+      "end_sec": 1693,
+      "duration_sec": 51,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Kaget setengah mati nemu boneka menyeramkan",
+      "summary_id": "Kreator merasa curiga dan ketakutan saat melihat sosok boneka menyeramkan di dalam game horor.",
+      "scores": {
+        "story_arc": 7.5,
+        "emotion": 8,
+        "comedy_relate": 6.5,
+        "pacing": 7.5
+      },
+      "lexical": {
+        "wordCount": 78,
+        "wordsPerMin": 88,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 2.84
+      },
+      "excerpt": "itu. Mana yang di belakang? Enggak usah ngane-aneh lu. Ah, gua dikagetin nih pasti nih. Itu apaan cok? Wih, anjing. Boneka, Beb. Cuki, Beb. Boneka cuki, Beb. Serius? Serius. Ah, enggak seram ini. Dia ngebunuh-bunuh orang. Kocak. Ah. Duh, masa gua harus masuk y",
+      "total_score": 7.4,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    }
+  ],
+  "rejected": [
+    {
+      "start_sec": 1099.8,
+      "end_sec": 1135.5,
+      "duration_sec": 35.7,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "tantangan setan di game horor",
+      "summary_id": "Pemain game menantang hantu yang muncul di depannya dengan emosi tinggi dan makian.",
+      "scores": {
+        "story_arc": 4.5,
+        "emotion": 5,
+        "comedy_relate": 4,
+        "pacing": 5
+      },
+      "lexical": {
+        "wordCount": 52,
+        "wordsPerMin": 87,
+        "panicHits": 0,
+        "postMatchHits": 0,
+        "maxGapSec": 3.96
+      },
+      "excerpt": "Eh, ini depan ada setannya nih anjing. Jijip, thank you. Cemen, cemen. Lu ngatain gua cemen ya, Hah? Lu mau nantangin gua main? Ah, jadi anjing lu bangsat. Kira gua takut anjing. Sembarangan ngucap lu, berak lu orang ya. Mancemen, mancemen. Mancemen tolol. Sin",
+      "total_score": 4.6,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "Konten didominasi makian kasar repetitif tanpa eskalasi cerita atau momen seram yang jelas.",
+        "skor 4.6 < batas 6.2"
+      ]
+    }
+  ],
+  "all_ranked": [
+    {
+      "start_sec": 2920,
+      "end_sec": 2950.5,
+      "duration_sec": 30.5,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Jumpscare game horor bikin jantungan",
+      "summary_id": "Pemain mengalami jumpscare yang sangat mengejutkan dan langsung meluapkan emosi serta kekesalannya terhadap game.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 9,
+        "comedy_relate": 7.5,
+        "pacing": 8.5
+      },
+      "lexical": {
+        "wordCount": 80,
+        "wordsPerMin": 137,
+        "panicHits": 2,
+        "postMatchHits": 0,
+        "maxGapSec": 2.84
+      },
+      "excerpt": "Bangsat. Bangsat. Ibot. Monyet noh. Belakang lu pintu. Muka lu noh nongol noh. Muka lu nongol dari selangkangan noh. Muka lu kayak bentuknya noh. Babi lu Bryan lu ya. Anjing lu kagak ada benar-benarnya lu. jump scare-nya enggak sehat banget, cok. Tutup lagi pi",
+      "total_score": 8.25,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 2304,
+      "end_sec": 2351,
+      "duration_sec": 47,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Boneka misterius dan teror tak terduga",
+      "summary_id": "Pemain game horor mengalami momen menegangkan saat boneka berpindah tempat dan kemunculan penampakan tak terduga.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 6.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 51,
+        "wordsPerMin": 60,
+        "panicHits": 2,
+        "postMatchHits": 0,
+        "maxGapSec": 7.04
+      },
+      "excerpt": "Ya, itu pindah tadi bonekanya ya. Habis naik tangga lihat kiri. Wah, naik tangga nih. Kiri nih. Wah. Oke. Aman ya. bisa ada boneka lagi cok. Lu lihat L di kanan bawah anjing. Lah mana TV? Mana? Oh my god. Si d capek Wah aman gimik. Asli gua gak takut kok.",
+      "total_score": 7.77,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 3071.2,
+      "end_sec": 3106.4,
+      "duration_sec": 35.2,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "ketakutan main game horor",
+      "summary_id": "Pemain merasa sangat ketakutan dan meminta untuk berhenti memainkan game horor.",
+      "scores": {
+        "story_arc": 7.5,
+        "emotion": 8.5,
+        "comedy_relate": 7,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 80,
+        "wordsPerMin": 136,
+        "panicHits": 4,
+        "postMatchHits": 0,
+        "maxGapSec": 3.8
+      },
+      "excerpt": "di sini kah? What the this chill? What the Wah, feeling gua mengatakan enggak enak, cok, di sini, cok. Sumpah, cok. Cok, udah cok, udah cok, udah ya, udah. Eh, cok, mohon udah udah. Bang Ed, udah enggak kuat, Bang. Tolong, Bang Ed, main yang lain aja, Bang Ed.",
+      "total_score": 7.75,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1642,
+      "end_sec": 1693,
+      "duration_sec": 51,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Kaget setengah mati nemu boneka menyeramkan",
+      "summary_id": "Kreator merasa curiga dan ketakutan saat melihat sosok boneka menyeramkan di dalam game horor.",
+      "scores": {
+        "story_arc": 7.5,
+        "emotion": 8,
+        "comedy_relate": 6.5,
+        "pacing": 7.5
+      },
+      "lexical": {
+        "wordCount": 78,
+        "wordsPerMin": 88,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 2.84
+      },
+      "excerpt": "itu. Mana yang di belakang? Enggak usah ngane-aneh lu. Ah, gua dikagetin nih pasti nih. Itu apaan cok? Wih, anjing. Boneka, Beb. Cuki, Beb. Boneka cuki, Beb. Serius? Serius. Ah, enggak seram ini. Dia ngebunuh-bunuh orang. Kocak. Ah. Duh, masa gua harus masuk y",
+      "total_score": 7.4,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 2533.2,
+      "end_sec": 2561,
+      "duration_sec": 27.8,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Kunci hilang misterius saat main game",
+      "summary_id": "Pemain panik dan kebingungan saat objek atau kunci tiba-tiba hilang secara misterius dalam situasi yang menegangkan.",
+      "scores": {
+        "story_arc": 6.5,
+        "emotion": 7.5,
+        "comedy_relate": 6,
+        "pacing": 7
+      },
+      "lexical": {
+        "wordCount": 37,
+        "wordsPerMin": 76,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 3.28
+      },
+      "excerpt": "itu? Wah. Walah itu wih hilang dia [Tepuk [Musik] tangan] leh semakin aneh cok cok di mana kuncinya sih tolonglah jangan rahasia-rahasiaan lah anjing anjing pelit banget dah cok please lah jangan rasa-rahasiaan cok kunci di man",
+      "total_score": 6.75,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1315,
+      "end_sec": 1345,
+      "duration_sec": 30,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Kejadian misterius saat bermain gim horor",
+      "summary_id": "Pemain terkejut saat melihat penampakan boneka secara tiba-tiba di dalam permainan.",
+      "scores": {
+        "story_arc": 6.5,
+        "emotion": 7,
+        "comedy_relate": 5,
+        "pacing": 6.5
+      },
+      "lexical": {
+        "wordCount": 49,
+        "wordsPerMin": 84,
+        "panicHits": 0,
+        "postMatchHits": 0,
+        "maxGapSec": 3.12
+      },
+      "excerpt": "itu apa? Babi goblok. Tadi enggak ada tolol. Eh anjing. lah. Cok cok cok. Boneka cok. Boneka cok. Gimana cok? Bot main balat aja lu cuma main ginian. Goblok lu nantangin gua lu. Pa patung Kim matiin lampu ggak bot? Le udah gak sih lu? Udah gak usah mati-matiin",
+      "total_score": 6.27,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1947,
+      "end_sec": 1983,
+      "duration_sec": 36,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "Ekspektasi jumpscare boneka horor",
+      "summary_id": "Pemain bersiap menghadapi jumpscare dari boneka di dalam game horor, namun reaksi akhirnya justru di luar dugaan.",
+      "scores": {
+        "story_arc": 6.5,
+        "emotion": 7,
+        "comedy_relate": 5,
+        "pacing": 6
+      },
+      "lexical": {
+        "wordCount": 85,
+        "wordsPerMin": 113,
+        "panicHits": 2,
+        "postMatchHits": 0,
+        "maxGapSec": 4.52
+      },
+      "excerpt": "ini lagu apa tai. Thank you k berarti harus maju nih ya. Ini pasti ngagetin, Beb. Sumpah boneka, Beb. Enggak mungkin enggak, Beb. Udah klasik cok. Daav. Thank you, Bang. Kapan main sama Bang Upi lagi nanti, ya kalau ke Bandung ya, Beb. Ini kalau maju pas dikag",
+      "total_score": 6.2,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1099.8,
+      "end_sec": 1135.5,
+      "duration_sec": 35.7,
+      "archetype": "horror_scare",
+      "detected_genre": "horror",
+      "clean_title": "tantangan setan di game horor",
+      "summary_id": "Pemain game menantang hantu yang muncul di depannya dengan emosi tinggi dan makian.",
+      "scores": {
+        "story_arc": 4.5,
+        "emotion": 5,
+        "comedy_relate": 4,
+        "pacing": 5
+      },
+      "lexical": {
+        "wordCount": 52,
+        "wordsPerMin": 87,
+        "panicHits": 0,
+        "postMatchHits": 0,
+        "maxGapSec": 3.96
+      },
+      "excerpt": "Eh, ini depan ada setannya nih anjing. Jijip, thank you. Cemen, cemen. Lu ngatain gua cemen ya, Hah? Lu mau nantangin gua main? Ah, jadi anjing lu bangsat. Kira gua takut anjing. Sembarangan ngucap lu, berak lu orang ya. Mancemen, mancemen. Mancemen tolol. Sin",
+      "total_score": 4.6,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "Konten didominasi makian kasar repetitif tanpa eskalasi cerita atau momen seram yang jelas.",
+        "skor 4.6 < batas 6.2"
+      ]
+    }
+  ]
+}

@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# generated autopilot artifacts
+/.cache/
+/.tmp_autopilot/
+/latest_shorts.mp4
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

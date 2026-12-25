@@ -1,0 +1,25 @@
+{
+  "name": "byuclip13",
+  "streamer": "byuclip13",
+  "outWidth": 1080,
+  "outHeight": 1920,
+  "camHeightRatio": 0.365,
+  "layout": {
+    "default": "split",
+    "defaultCamPos": "bottom-right",
+    "cameraCrop": {
+      "w": 0.21,
+      "h": 0.34
+    }
+  },
+  "clipDuration": {
+    "minSec": 15,
+    "maxSec": 35
+  },
+  "game": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+  }
+}

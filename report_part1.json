@@ -1,0 +1,96 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "selected": [],
+  "rejected": [
+    {
+      "start_sec": 328,
+      "end_sec": 365,
+      "duration_sec": 37,
+      "archetype": "hype_clutch",
+      "clean_title": "Berhasil juara pertama berturut turut",
+      "summary_id": "Streamer merayakan kemenangan juara pertama berturut-turut sambil mengeluhkan stik kontrolernya yang bermasalah.",
+      "scores": {
+        "gameplay": 5,
+        "emotion": 6,
+        "story_arc": 5,
+        "anti_alay": 7
+      },
+      "lexical": {
+        "wordCount": 77,
+        "lexicalDiversity": 0.65,
+        "topWord": "lihat",
+        "topWordCount": 3,
+        "maxGapSec": 10.19
+      },
+      "total_score": 4.84,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "alur/story arc lemah (5/10)",
+        "Konten menampilkan selebrasi kemenangan game dan transisi ke menu kemenangan, kurang kuat untuk standar kurasi tinggi.",
+        "skor akhir 4.84 < batas minimum 5.5",
+        "jeda hening panjang (10.19s)"
+      ]
+    },
+    {
+      "start_sec": 1058,
+      "end_sec": 1116,
+      "duration_sec": 58,
+      "archetype": "hype_clutch",
+      "clean_title": "Tiga kali menang berturut turut",
+      "summary_id": "Streamer merayakan kemenangan beruntun dengan komentar berlebihan dan candaan.",
+      "scores": {
+        "gameplay": 5,
+        "emotion": 6,
+        "story_arc": 5,
+        "anti_alay": 4
+      },
+      "lexical": {
+        "wordCount": 92,
+        "lexicalDiversity": 0.64,
+        "topWord": "good",
+        "topWordCount": 5,
+        "maxGapSec": 9.2
+      },
+      "total_score": 4.24,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "alur/story arc lemah (5/10)",
+        "terasa alay/spam (4/10)",
+        "Konten kurang berbobot dan terdapat unsur selebrasi pasca match yang repetitif",
+        "skor akhir 4.24 < batas minimum 5.5",
+        "jeda hening panjang (9.2s)"
+      ]
+    },
+    {
+      "start_sec": 1601,
+      "end_sec": 1659,
+      "duration_sec": 58,
+      "archetype": "twist_fail",
+      "clean_title": "mencoba map baru dan langsung kalah",
+      "summary_id": "Streamer mencoba map baru untuk pertama kalinya, merasa bingung, mengalami bug karakter hilang, lalu kalah dan mengucapkan selamat kepada penonton.",
+      "scores": {
+        "gameplay": 3,
+        "emotion": 4,
+        "story_arc": 3,
+        "anti_alay": 5
+      },
+      "lexical": {
+        "wordCount": 146,
+        "lexicalDiversity": 0.47,
+        "topWord": "kalah",
+        "topWordCount": 6,
+        "maxGapSec": 14.76
+      },
+      "total_score": 2.84,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "aksi gameplay kurang (3/10)",
+        "alur/story arc lemah (3/10)",
+        "terasa alay/spam (5/10)",
+        "Gameplay tidak menarik, hanya kebingungan di map baru yang berujung kekalahan karena bug dan omong kosong yang repetitif di akhir.",
+        "skor akhir 2.84 < batas minimum 5.5",
+        "jeda hening panjang (14.76s)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "selected": [],
+  "rejected": [
+    {
+      "start_sec": 3665.2,
+      "end_sec": 3715,
+      "duration_sec": 49.8,
+      "archetype": "comedy_banter",
+      "clean_title": "Diusik tengkorak saat bermain",
+      "summary_id": "Streamer kesal dan mengomel karena terus diincar oleh karakter tengkorak dalam game.",
+      "scores": {
+        "gameplay": 5,
+        "emotion": 5,
+        "story_arc": 4,
+        "anti_alay": 5
+      },
+      "lexical": {
+        "wordCount": 194,
+        "lexicalDiversity": 0.43,
+        "topWord": "bunuh",
+        "topWordCount": 9,
+        "maxGapSec": 3.8
+      },
+      "total_score": 3.52,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "alur/story arc lemah (4/10)",
+        "terasa alay/spam (5/10)",
+        "Terlalu banyak repetisi kata dan omongan kosong yang kurang bernilai hiburan tinggi, kurang memenuhi standar kualitas elegan anti-alay.",
+        "skor akhir 3.52 < batas minimum 7",
+        "variasi kata rendah (0.43)"
+      ]
+    }
+  ]
+}

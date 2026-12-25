@@ -1,0 +1,550 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "selected": [
+    {
+      "start_sec": 2384.2,
+      "end_sec": 2414.6,
+      "duration_sec": 30.4,
+      "archetype": "panic_round",
+      "clean_title": "Diprotes pakai emote tinju",
+      "summary_id": "Pemain protes karena lawan menggunakan emote tinju saat gameplay berlangsung dengan reaksi kesal yang lucu.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 8,
+        "pacing": 8.5
+      },
+      "lexical": {
+        "wordCount": 70,
+        "wordsPerMin": 138,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 1.72
+      },
+      "excerpt": "[musik] Kon we sabar. Eh, eh, eh, eh, eh. Itu enggak dihitung ya. Eh, jangan pakai emote-emote tinju dong. Eh, jangan pakai emote-emote tinju, emote-emote lope dong, yah. [berteriak] Enggak asik bocil-bocil yah, anak-anak dajal yah. Enggak asik enggak asik eng",
+      "total_score": 8.22,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 869.3,
+      "end_sec": 919.5,
+      "duration_sec": 50.2,
+      "archetype": "panic_round",
+      "clean_title": "Kena bug pas mau menang",
+      "summary_id": "Streamer bersemangat mengejar kemenangan kedua berturut-turut sambil mengomentari pemain lain, namun mendadak panik karena karakternya tidak bisa bergerak di detik-detik penentuan.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 8,
+        "pacing": 8.5
+      },
+      "lexical": {
+        "wordCount": 90,
+        "wordsPerMin": 107,
+        "panicHits": 6,
+        "postMatchHits": 0,
+        "maxGapSec": 4.2
+      },
+      "excerpt": "Let's go, guys. Guys, guys. Dua kali berturut-turut gak? Gila, gila, gila, gila, gila. Ini apa sih bocil NMAX? Caper banget bocil NMAX. Iya, apa sih NMX NMX NM NMAX? Tahu banyak banget bocil caper dah. Ini bocil-bocel fomo ggak jelas. NMX NMX NMAX NMX apa NMAX",
+      "total_score": 8.22,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1920,
+      "end_sec": 1965,
+      "duration_sec": 45,
+      "archetype": "hype_clutch",
+      "clean_title": "Terkejut mekanisme serangan baru game",
+      "summary_id": "Pemain terkejut dengan tambahan serangan laser baru yang dikombinasikan dengan blok musuh, berujung kekalahan tim yang sengit.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 67,
+        "wordsPerMin": 80,
+        "panicHits": 2,
+        "postMatchHits": 0,
+        "maxGapSec": 9.52
+      },
+      "excerpt": "Mama anjir ada laser juga dong. Dulu gak ada L combo ya sekarang ya? Anjir. Oke, 2/5. Nice. Ambil kadonya. Oh [ man. __ ] Oh my god. Oh my god. Oh my god. Dulu gak ada L lasernya loh. Dulu kalau blok cuma blok, sekarang dikombo sama laser. Crazy [ __ man. ] Th",
+      "total_score": 8.02,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1030,
+      "end_sec": 1074.5,
+      "duration_sec": 44.5,
+      "archetype": "panic_round",
+      "clean_title": "Panik dikira bot ternyata jago",
+      "summary_id": "Pemain kaget karena musuh yang dikira bot ternyata sangat lincah, bisa emote, dan bikin panik di tengah game.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 77,
+        "wordsPerMin": 103,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 9.96
+      },
+      "excerpt": "Guys, anak-anaknya, Guys. Wah, gila. Enggak ada yang mati dari tadi, cuy. Enggak, enggak. Ini enggak mungkin bot ini. Ini gerakannya mereka lebih lincah, Guys. Serius, Guys. Tuh, bisa emot-emote. Enggak mungkin bot emot-emote, man. Bocil yang bilang-bilang bot",
+      "total_score": 8.02,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 2744.4,
+      "end_sec": 2795,
+      "duration_sec": 50.6,
+      "archetype": "panic_round",
+      "clean_title": "Kesal Dikejar Terus Sama Detektif",
+      "summary_id": "Pemain meluapkan kekesalannya saat dikejar-kejar oleh pemain lain yang berperan sebagai detektif, lalu bersorak gembira saat berhasil mengalahkannya.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 85,
+        "wordsPerMin": 86,
+        "panicHits": 8,
+        "postMatchHits": 0,
+        "maxGapSec": 6.43
+      },
+      "excerpt": "Ya, ya, ya, ya, ya, ya. Detektif tahi, tahi lu. Emang lu peluk-peluk lu ya. Wah, ini udah sih gak sih kalau kalah sih. Ada yang peluk-peluk, men. Iya, ngejar gua mulu lagi. Ngapain sih dekat-dekit gua mulu? Kapa lu dekat-dekit gua sama gua mulu? Hah? Apa? Dete",
+      "total_score": 8.02,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    }
+  ],
+  "rejected": [
+    {
+      "start_sec": 1184,
+      "end_sec": 1232.5,
+      "duration_sec": 48.5,
+      "archetype": "comedy_banter",
+      "clean_title": "Emosi menghadapi musuh keroyokan",
+      "summary_id": "Pemain meluapkan emosi saat berhasil meratakan musuh yang mengeroyoknya dengan penuh percaya diri.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 86,
+        "wordsPerMin": 101,
+        "panicHits": 9,
+        "postMatchHits": 0,
+        "maxGapSec": 5.68
+      },
+      "excerpt": "[musik] Anjing mamping dipeluk gua babi cap. Wah caper nih bocaper dah. Datang nih. Terang, tenang. Masih ada orang dua. Mus lu tai. Anjing lu. Babi lu. Anak babi lu. Mampus anak babi mampus. Mampus. Ya tenang tenang. Masih ronde dua. Mampus. Kalem kalem kalem",
+      "total_score": 5.22,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "terdeteksi spam/pasca-match (kalem)",
+        "skor 5.22 < batas 6.2"
+      ]
+    },
+    {
+      "start_sec": 2130,
+      "end_sec": 2160,
+      "duration_sec": 30,
+      "archetype": "comedy_banter",
+      "clean_title": "menjajal mode permainan baru",
+      "summary_id": "Streamer mencoba karakter dan melihat mode permainan baru yang belum pernah dimainkan sebelumnya.",
+      "scores": {
+        "story_arc": 3,
+        "emotion": 4,
+        "comedy_relate": 3,
+        "pacing": 4
+      },
+      "lexical": {
+        "wordCount": 65,
+        "wordsPerMin": 130,
+        "panicHits": 1,
+        "postMatchHits": 0,
+        "maxGapSec": 7.32
+      },
+      "excerpt": "E pakai santa jahat ya. Nah kita coba ini lah ya. [berteriak] Yuk gas. Apa ini mode apa ini? Mode apa ini, Guys? Ayo masuk masuk masuk. Gua gergaji lu ya. Sini masuk masuk masuk masuk masuk. Mode baru nih. Wih baru lihat gua mode ini cuy. Asik [tertawa] mode b",
+      "total_score": 0.65,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "lobi/rewards/menu pasca-match",
+        "Klip ini terjadi di fase pemilihan karakter dan awal masuk mode baru (lobi/persiapan), belum ada aksi gameplay atau momen tegang yang signifikan.",
+        "terdeteksi spam/pasca-match (masuk)",
+        "skor 0.65 < batas 6.2"
+      ]
+    }
+  ],
+  "all_ranked": [
+    {
+      "start_sec": 2384.2,
+      "end_sec": 2414.6,
+      "duration_sec": 30.4,
+      "archetype": "panic_round",
+      "clean_title": "Diprotes pakai emote tinju",
+      "summary_id": "Pemain protes karena lawan menggunakan emote tinju saat gameplay berlangsung dengan reaksi kesal yang lucu.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 8,
+        "pacing": 8.5
+      },
+      "lexical": {
+        "wordCount": 70,
+        "wordsPerMin": 138,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 1.72
+      },
+      "excerpt": "[musik] Kon we sabar. Eh, eh, eh, eh, eh. Itu enggak dihitung ya. Eh, jangan pakai emote-emote tinju dong. Eh, jangan pakai emote-emote tinju, emote-emote lope dong, yah. [berteriak] Enggak asik bocil-bocil yah, anak-anak dajal yah. Enggak asik enggak asik eng",
+      "total_score": 8.22,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 869.3,
+      "end_sec": 919.5,
+      "duration_sec": 50.2,
+      "archetype": "panic_round",
+      "clean_title": "Kena bug pas mau menang",
+      "summary_id": "Streamer bersemangat mengejar kemenangan kedua berturut-turut sambil mengomentari pemain lain, namun mendadak panik karena karakternya tidak bisa bergerak di detik-detik penentuan.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 8,
+        "pacing": 8.5
+      },
+      "lexical": {
+        "wordCount": 90,
+        "wordsPerMin": 107,
+        "panicHits": 6,
+        "postMatchHits": 0,
+        "maxGapSec": 4.2
+      },
+      "excerpt": "Let's go, guys. Guys, guys. Dua kali berturut-turut gak? Gila, gila, gila, gila, gila. Ini apa sih bocil NMAX? Caper banget bocil NMAX. Iya, apa sih NMX NMX NM NMAX? Tahu banyak banget bocil caper dah. Ini bocil-bocel fomo ggak jelas. NMX NMX NMAX NMX apa NMAX",
+      "total_score": 8.22,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1920,
+      "end_sec": 1965,
+      "duration_sec": 45,
+      "archetype": "hype_clutch",
+      "clean_title": "Terkejut mekanisme serangan baru game",
+      "summary_id": "Pemain terkejut dengan tambahan serangan laser baru yang dikombinasikan dengan blok musuh, berujung kekalahan tim yang sengit.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 67,
+        "wordsPerMin": 80,
+        "panicHits": 2,
+        "postMatchHits": 0,
+        "maxGapSec": 9.52
+      },
+      "excerpt": "Mama anjir ada laser juga dong. Dulu gak ada L combo ya sekarang ya? Anjir. Oke, 2/5. Nice. Ambil kadonya. Oh [ man. __ ] Oh my god. Oh my god. Oh my god. Dulu gak ada L lasernya loh. Dulu kalau blok cuma blok, sekarang dikombo sama laser. Crazy [ __ man. ] Th",
+      "total_score": 8.02,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1030,
+      "end_sec": 1074.5,
+      "duration_sec": 44.5,
+      "archetype": "panic_round",
+      "clean_title": "Panik dikira bot ternyata jago",
+      "summary_id": "Pemain kaget karena musuh yang dikira bot ternyata sangat lincah, bisa emote, dan bikin panik di tengah game.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 77,
+        "wordsPerMin": 103,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 9.96
+      },
+      "excerpt": "Guys, anak-anaknya, Guys. Wah, gila. Enggak ada yang mati dari tadi, cuy. Enggak, enggak. Ini enggak mungkin bot ini. Ini gerakannya mereka lebih lincah, Guys. Serius, Guys. Tuh, bisa emot-emote. Enggak mungkin bot emot-emote, man. Bocil yang bilang-bilang bot",
+      "total_score": 8.02,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 2744.4,
+      "end_sec": 2795,
+      "duration_sec": 50.6,
+      "archetype": "panic_round",
+      "clean_title": "Kesal Dikejar Terus Sama Detektif",
+      "summary_id": "Pemain meluapkan kekesalannya saat dikejar-kejar oleh pemain lain yang berperan sebagai detektif, lalu bersorak gembira saat berhasil mengalahkannya.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 85,
+        "wordsPerMin": 86,
+        "panicHits": 8,
+        "postMatchHits": 0,
+        "maxGapSec": 6.43
+      },
+      "excerpt": "Ya, ya, ya, ya, ya, ya. Detektif tahi, tahi lu. Emang lu peluk-peluk lu ya. Wah, ini udah sih gak sih kalau kalah sih. Ada yang peluk-peluk, men. Iya, ngejar gua mulu lagi. Ngapain sih dekat-dekit gua mulu? Kapa lu dekat-dekit gua sama gua mulu? Hah? Apa? Dete",
+      "total_score": 8.02,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 4181.4,
+      "end_sec": 4232,
+      "duration_sec": 50.6,
+      "archetype": "comedy_banter",
+      "clean_title": "Emosi di tengah balapan",
+      "summary_id": "Pemain kesal dan mulai emosi saat balapan karena lawan terus menggunakan emote.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 7.5
+      },
+      "lexical": {
+        "wordCount": 82,
+        "wordsPerMin": 97,
+        "panicHits": 7,
+        "postMatchHits": 0,
+        "maxGapSec": 9.01
+      },
+      "excerpt": "Ayo balapan aja balapan. Gila, map terjago gua gara-gara gua di-lock anjir. Ayo sini, sini, sini. Ayo. Aduh, ini lagi [musik] anjir mau ditinju gua sumpah. Sumpah gua mau ditinju, man. sih. Oke, gini deh. Gini deh. Gini deh. Gini deh. Gini deh. Gini deh, Guys.",
+      "total_score": 7.95,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1600,
+      "end_sec": 1639.5,
+      "duration_sec": 39.5,
+      "archetype": "twist_fail",
+      "clean_title": "Karakter tiba-tiba hilang di map baru",
+      "summary_id": "Streamer masuk map baru yang belum dikuasai, lalu mengalami bug konyol di mana karakternya tiba-tiba tidak terlihat.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 7.5,
+        "comedy_relate": 8,
+        "pacing": 8.5
+      },
+      "lexical": {
+        "wordCount": 97,
+        "wordsPerMin": 146,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 5.08
+      },
+      "excerpt": "Waduh ini eh ini map baru sumpah akhirnya dapat map baru. Ahah. Nih kalau gua kalah di sini udah sih kelar sih karena gua gak kuasai map-nya ya. Sorry nih kalau gua kalah di sini. Ini pertama kali gua main di sini cuy. Kayaknya feeling gua gua akhirnya winstak",
+      "total_score": 7.93,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 324.5,
+      "end_sec": 353,
+      "duration_sec": 28.5,
+      "archetype": "panic_round",
+      "clean_title": "Stik rusak pas momen genting",
+      "summary_id": "Pemain panik karena stik kendalinya bermasalah dan berhalusinasi saat in-game.",
+      "scores": {
+        "story_arc": 7.8,
+        "emotion": 8,
+        "comedy_relate": 8.2,
+        "pacing": 7.5
+      },
+      "lexical": {
+        "wordCount": 34,
+        "wordsPerMin": 65,
+        "panicHits": 1,
+        "postMatchHits": 0,
+        "maxGapSec": 10.19
+      },
+      "excerpt": "Restall dulu, Bos. Kenapa? Kenapa tuh? Ada tuing tuwing. Ih, itu kenapa sih stik gua ya? Wei, wei, gua di-hack gua. Stik gua putus-putus, Guys. Mampus. Jadi bayangan gua. Nice. Lihat, lihat lihat. [musik]",
+      "total_score": 7.92,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 392.6,
+      "end_sec": 410.2,
+      "duration_sec": 17.6,
+      "archetype": "panic_round",
+      "clean_title": "Panik saat karakter tidak bisa bergerak",
+      "summary_id": "Pemain sempat panik karena karakter tidak bisa bergerak, lalu melanjutkan permainan dengan penuh percaya diri.",
+      "scores": {
+        "story_arc": 7.5,
+        "emotion": 8,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 51,
+        "wordsPerMin": 167,
+        "panicHits": 3,
+        "postMatchHits": 0,
+        "maxGapSec": 2.72
+      },
+      "excerpt": "Wih, gak bisa gerak, anjing. Gak bisa gerak. Sabar, sabar. Ah, udah ah bisa. Oke, oke, ini ni. Eh, ini beda nih. Beda nih. Dulu enggak kayak gini. Nih nih andalan gua nih lihat ya. Lockin, lo login, lockin, lo login, login, login. Come on. Login, login, login.",
+      "total_score": 7.73,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 2155.8,
+      "end_sec": 2185,
+      "duration_sec": 29.2,
+      "archetype": "comedy_banter",
+      "clean_title": "Panik ketemu musuh aneh",
+      "summary_id": "Streamer kebingungan dan panik saat menghadapi pemain lain dengan sebutan aura-ora, berlanjut dengan reaksi emosional yang kocak.",
+      "scores": {
+        "story_arc": 7.5,
+        "emotion": 8,
+        "comedy_relate": 7.5,
+        "pacing": 7
+      },
+      "lexical": {
+        "wordCount": 69,
+        "wordsPerMin": 121,
+        "panicHits": 4,
+        "postMatchHits": 0,
+        "maxGapSec": 4.24
+      },
+      "excerpt": "Gimana cara mainnya? Gimana? Anjir ada aura-ora. Itu apa tuh aura-ura itu? Buat tahu itu aura-ora itu mampus anak babi lu. Mampus mampus. Pluk-puk gua gak jelas lu. Masih ada aja yang pai lope-lope ya. Haram betanget haram jadi orang. Dasar lu anak sinting lu.",
+      "total_score": 7.58,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 723.5,
+      "end_sec": 761.5,
+      "duration_sec": 38,
+      "archetype": "hype_clutch",
+      "clean_title": "pamer trik menang game",
+      "summary_id": "Streamer memamerkan kemenangan beruntun dan trik bermain sebelum akhirnya kembali bermain normal dan juara satu.",
+      "scores": {
+        "story_arc": 6.5,
+        "emotion": 7,
+        "comedy_relate": 7,
+        "pacing": 7.5
+      },
+      "lexical": {
+        "wordCount": 66,
+        "wordsPerMin": 95,
+        "panicHits": 4,
+        "postMatchHits": 0,
+        "maxGapSec": 7.32
+      },
+      "excerpt": "Masa iya gua menang dua kali berutut. Nih ada triknya. Kita tariknya gini, Guys. Nah, gitu triknya, ya. Ih, masih bisa loh gua triknya loh. Masih bisa loh gua triknya, Guys. Udah enggak usah pakai trik-trikan lah. Kita yang normal-normal aja, men. Lagunya beda",
+      "total_score": 6.92,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 2584.2,
+      "end_sec": 2625,
+      "duration_sec": 40.8,
+      "archetype": "comedy_banter",
+      "clean_title": "Dikejar player toxic di dalam game",
+      "summary_id": "Pemain kesal karena terus dikejar dan dipeluk player lain di dalam game.",
+      "scores": {
+        "story_arc": 7.5,
+        "emotion": 8,
+        "comedy_relate": 8.5,
+        "pacing": 7
+      },
+      "lexical": {
+        "wordCount": 84,
+        "wordsPerMin": 99,
+        "panicHits": 4,
+        "postMatchHits": 2,
+        "maxGapSec": 19
+      },
+      "excerpt": "Eh, jangan pakai lope-lope tinju please lah. Jangan caper lah. Yah. Yah, gak asik nih. Fix pasti dipeluk nih gua. Ya, ya, ya, ya, ya, ya, ya. Tuh kan, tuh kan. Nih. Apa sih? Lu boti lu? Dasar lu boti lu meluk-meluk gua. Lu boti lu ya. Banyak cewek cantik di du",
+      "total_score": 6.83,
+      "has_visual_audit": false,
+      "reject_reasons": []
+    },
+    {
+      "start_sec": 1184,
+      "end_sec": 1232.5,
+      "duration_sec": 48.5,
+      "archetype": "comedy_banter",
+      "clean_title": "Emosi menghadapi musuh keroyokan",
+      "summary_id": "Pemain meluapkan emosi saat berhasil meratakan musuh yang mengeroyoknya dengan penuh percaya diri.",
+      "scores": {
+        "story_arc": 8,
+        "emotion": 8.5,
+        "comedy_relate": 7.5,
+        "pacing": 8
+      },
+      "lexical": {
+        "wordCount": 86,
+        "wordsPerMin": 101,
+        "panicHits": 9,
+        "postMatchHits": 0,
+        "maxGapSec": 5.68
+      },
+      "excerpt": "[musik] Anjing mamping dipeluk gua babi cap. Wah caper nih bocaper dah. Datang nih. Terang, tenang. Masih ada orang dua. Mus lu tai. Anjing lu. Babi lu. Anak babi lu. Mampus anak babi mampus. Mampus. Ya tenang tenang. Masih ronde dua. Mampus. Kalem kalem kalem",
+      "total_score": 5.22,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "terdeteksi spam/pasca-match (kalem)",
+        "skor 5.22 < batas 6.2"
+      ]
+    },
+    {
+      "start_sec": 2130,
+      "end_sec": 2160,
+      "duration_sec": 30,
+      "archetype": "comedy_banter",
+      "clean_title": "menjajal mode permainan baru",
+      "summary_id": "Streamer mencoba karakter dan melihat mode permainan baru yang belum pernah dimainkan sebelumnya.",
+      "scores": {
+        "story_arc": 3,
+        "emotion": 4,
+        "comedy_relate": 3,
+        "pacing": 4
+      },
+      "lexical": {
+        "wordCount": 65,
+        "wordsPerMin": 130,
+        "panicHits": 1,
+        "postMatchHits": 0,
+        "maxGapSec": 7.32
+      },
+      "excerpt": "E pakai santa jahat ya. Nah kita coba ini lah ya. [berteriak] Yuk gas. Apa ini mode apa ini? Mode apa ini, Guys? Ayo masuk masuk masuk. Gua gergaji lu ya. Sini masuk masuk masuk masuk masuk. Mode baru nih. Wih baru lihat gua mode ini cuy. Asik [tertawa] mode b",
+      "total_score": 0.65,
+      "has_visual_audit": false,
+      "reject_reasons": [
+        "lobi/rewards/menu pasca-match",
+        "Klip ini terjadi di fase pemilihan karakter dan awal masuk mode baru (lobi/persiapan), belum ada aksi gameplay atau momen tegang yang signifikan.",
+        "terdeteksi spam/pasca-match (masuk)",
+        "skor 0.65 < batas 6.2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "selected_topic": "Kenapa Popcorn Bisa Meledak",
+  "highlight_color_hex": "#FACC15",
+  "fallback_visual_queries": [
+    "corn kernels in metal bowl",
+    "popcorn popping in hot pan",
+    "butter melting on popcorn",
+    "kernel shell macro shot"
+  ],
+  "priority_keywords": [
+    "popcorn",
+    "jagung",
+    "sains",
+    "makanan"
+  ],
+  "youtube_title": "Rahasia Dibalik Biji Jagung Meledak Jadi Popcorn 🍿",
+  "youtube_description": "Pernah nggak mikir kenapa biji jagung keras bisa berubah jadi popcorn yang empuk? Ternyata ada proses fisika sederhana yang terjadi di dalam wajan.",
+  "youtube_tags": "#popcorn #sains #jagung #faktamenarik #edukasi",
+  "facebook_caption": "Teman ngemil paling pas waktu nonton film ternyata punya proses pembuatan yang unik. Siapa yang suka bikin popcorn sendiri di rumah?",
+  "pinned_comment": "Bumbu favoritmu buat popcorn apa nih? Kalau aku sih selalu pilih yang asin gurih.",
+  "comment_reply_templates": [
+    {
+      "scenario": "Jika penonton menjawab pertanyaan di akhir video",
+      "reply": "Wah, pilihan klasik tuh! Emang paling pas nemenin waktu santai."
+    },
+    {
+      "scenario": "Jika penonton bertanya detail fakta atau sumbernya",
+      "reply": "Betul banget, kuncinya ada di kadar air yang terperangkap di dalam cangkang."
+    }
+  ],
+  "scenes": [
+    {
+      "phase": "hook",
+      "text": "Sebungkus popcorn bioskop selalu jadi teman nonton paling pas.",
+      "visual_subject": "large bucket of salted popcorn on cinema seat",
+      "must_avoid": [
+        "abstract shapes",
+        "neon lights",
+        "digital graphics"
+      ],
+      "video_queries": [
+        "popcorn bucket cinema",
+        "butter popcorn bowl",
+        "eating popcorn close",
+        "movie snacks tabletop"
+      ]
+    },
+    {
+      "phase": "story",
+      "text": "Padahal bentuk awalnya cuma biji jagung kering yang keras.",
+      "visual_subject": "raw yellow corn kernels spread on wooden board",
+      "must_avoid": [
+        "popped corn",
+        "cooking pan",
+        "fire"
+      ],
+      "video_queries": [
+        "dry corn kernels",
+        "yellow maize seeds",
+        "raw corn handful",
+        "kernels wooden table"
+      ]
+    },
+    {
+      "phase": "story",
+      "text": "Di dalam cangkang keras itu, tersimpan sedikit air dan zat pati.",
+      "visual_subject": "macro shot of corn kernel surface texture",
+      "must_avoid": [
+        "water splash",
+        "liquid drops",
+        "blue background"
+      ],
+      "video_queries": [
+        "kernel macro texture",
+        "close up corn seed",
+        "raw grain detail",
+        "hard kernel surface"
+      ]
+    },
+    {
+      "phase": "story",
+      "text": "Waktu dipanaskan di atas api, air di dalamnya mulai mendidih.",
+      "visual_subject": "metal pan heating on kitchen stove burner",
+      "must_avoid": [
+        "microwave oven",
+        "electric heater",
+        "cold food"
+      ],
+      "video_queries": [
+        "pot on stove",
+        "heating metal pan",
+        "cooking oil pan",
+        "kitchen stove flame"
+      ]
+    },
+    {
+      "phase": "story",
+      "text": "Uap air yang terperangkap itu berubah jadi tekanan tinggi.",
+      "visual_subject": "steam rising from hot cooking pot closeup",
+      "must_avoid": [
+        "smoke machine",
+        "steam train",
+        "fog effect"
+      ],
+      "video_queries": [
+        "steam rising pot",
+        "hot vapor cooking",
+        "boiling water steam",
+        "heat haze pan"
+      ]
+    },
+    {
+      "phase": "story",
+      "text": "Cangkang luar jagung sangat kuat menahan tekanan tersebut.",
+      "visual_subject": "fingers holding single corn kernel tightly",
+      "must_avoid": [
+        "broken shell",
+        "popcorn pieces",
+        "soft dough"
+      ],
+      "video_queries": [
+        "holding corn kernel",
+        "fingers pinch seed",
+        "inspecting grain hand",
+        "hard corn seed"
+      ]
+    },
+    {
+      "phase": "twist",
+      "text": "Sampai akhirnya suhu mencapai sekitar seratus delapan puluh derajat Celsius.",
+      "visual_subject": "kitchen thermometer digital display showing high temperature",
+      "must_avoid": [
+        "clock face",
+        "calendar days",
+        "stopwatch"
+      ],
+      "video_queries": [
+        "kitchen thermometer",
+        "cooking temperature gauge",
+        "hot oil thermometer",
+        "digital heat meter"
+      ]
+    },
+    {
+      "phase": "twist",
+      "text": "Cangkang tidak sanggup lagi menahan tekanan dan langsung pecah.",
+      "visual_subject": "corn kernel bursting open with white fluff visible",
+      "must_avoid": [
+        "fireworks explosion",
+        "bomb blast",
+        "glass breaking"
+      ],
+      "video_queries": [
+        "popcorn kernel popping",
+        "corn bursting pan",
+        "kernel turning inside",
+        "white pop action"
+      ]
+    },
+    {
+      "phase": "twist",
+      "text": "Zat pati yang meleleh langsung memuai saat terkena udara luar.",
+      "visual_subject": "white fluffy popcorn expanding in hot frying pan",
+      "must_avoid": [
+        "cotton wool",
+        "sponge toy",
+        "cloud sky"
+      ],
+      "video_queries": [
+        "popcorn expanding pan",
+        "white fluffy snack",
+        "cooked popcorn cooking",
+        "stovetop popcorn pop"
+      ]
+    },
+    {
+      "phase": "twist",
+      "text": "Perubahan wujud yang cepat itu mendinginkan pati jadi bentuk busa.",
+      "visual_subject": "freshly cooked warm popcorn spilling from metal pot",
+      "must_avoid": [
+        "soap bubbles",
+        "foam rubber",
+        "sponge material"
+      ],
+      "video_queries": [
+        "pouring fresh popcorn",
+        "warm popcorn bowl",
+        "fluffy snack spilling",
+        "crisp popcorn texture"
+      ]
+    },
+    {
+      "phase": "story",
+      "text": "Makanya, tiap butir popcorn punya bentuk unik yang berbeda.",
+      "visual_subject": "overhead shot of mixed popcorn pieces on white plate",
+      "must_avoid": [
+        "identical shapes",
+        "plastic toys",
+        "geometric patterns"
+      ],
+      "video_queries": [
+        "popcorn top view",
+        "various popcorn shapes",
+        "snack plate overhead",
+        "scattered popcorn white"
+      ]
+    },
+    {
+      "phase": "ending",
+      "text": "Kalau kamu suka bahasan unik kayak gini, boleh banget subscribe biar nggak kelewat cerita berikutnya. Kalau menurutmu gimana?",
+      "visual_subject": "person holding bowl of popcorn sitting on living room sofa",
+      "must_avoid": [
+        "subscribe button graphic",
+        "like icon animation",
+        "computer screen"
+      ],
+      "video_queries": [
+        "person eating popcorn",
+        "watching movie couch",
+        "relaxed living room",
+        "snack time relaxation"
+      ]
+    }
+  ]
+}

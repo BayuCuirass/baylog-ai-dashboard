@@ -1,0 +1,77 @@
+{
+  "name": "meme_baybo",
+  "canvas": { "width": 1080, "height": 1080 },
+  "layout": {
+    "mode": "meme_top_caption",
+    "defaultRenderLayout": "pov_bar",
+    "headerHeight": 216,
+    "headerMinHeight": 216,
+    "headerMaxHeight": 216,
+    "headerBg": "#FFFFFF",
+    "videoHeight": 864,
+    "renderLayouts": {
+      "pov_bar": {
+        "defaultScene": "chat",
+        "captionStyle": "black_solid",
+        "captionPlacement": "header_center",
+        "maxCaptionLines": 2,
+        "audioMode": "keep",
+        "fullFrameBackdrop": true
+      },
+      "stream_topleft": {
+        "defaultScene": "full",
+        "captionStyle": "white_outline",
+        "captionPlacement": "top_left",
+        "maxCaptionLines": 2,
+        "audioMode": "keep",
+        "fullFrameBackdrop": true
+      },
+      "mood_center": {
+        "defaultScene": "pip",
+        "captionStyle": "white_outline",
+        "captionPlacement": "frame_center",
+        "maxCaptionLines": 2,
+        "audioMode": "mute",
+        "slowZoom": true
+      }
+    },
+    "cropProfiles": {
+      "pip": {
+        "strategy": "manual",
+        "x": 0.068,
+        "y": 0.597,
+        "w": 0.172,
+        "h": 0.239
+      },
+      "pip_tight": {
+        "strategy": "manual",
+        "x": 0.089,
+        "y": 0.661,
+        "w": 0.131,
+        "h": 0.175
+      },
+      "chat": {
+        "strategy": "full"
+      }
+    },
+    "videoCrop": {
+      "strategy": "manual",
+      "x": 0.18,
+      "y": 0.25,
+      "w": 0.56,
+      "h": 0.75
+    }
+  },
+  "caption": {
+    "style": "black_solid",
+    "fontColor": "#000000",
+    "maxLines": 2,
+    "maxWords": 12,
+    "allowFreeStyle": true,
+    "styleExamples": ["Ketika lu ngeliat temen lu gonta-ganti cewek terus"]
+  },
+  "subtitles": { "enabled": false },
+  "audio": { "keepOriginal": true, "bgmPath": null },
+  "watermark": { "enabled": true, "text": "baybo13", "position": "bottom-left" },
+  "clipDuration": { "minSec": 6, "maxSec": 24 }
+}

@@ -16,6 +16,16 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Clipper byuclip13
+
+Preset `byuclip13` defaults to a 1080x1920 split layout: facecam above and a center-cropped gameplay view below. Check the estimated bottom-right facecam crop before a longer render:
+
+```bash
+node --env-file=.env scripts/clipper.mjs --local VIDEO.mp4 --preset byuclip13 --preview-frame --at 00:10:00
+```
+
+The preview JPEG is written to `clips/`. Adjust the corner with `--cam-pos top-left|top-right|bottom-left|bottom-right`, or override its normalized crop with `--crop x:y:w:h`. Layout choices are `--layout split|square|square-pad|fill`; add `--pip` with `square` or `square-pad` to include the facecam as a picture-in-picture.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

@@ -1,0 +1,26 @@
+﻿=== SCRIPTS ===
+
+Name                     LastWriteTime         
+----                     -------------         
+.fbpro_state.json        12/23/2026 8:51:18 AM 
+autopilot.mjs            12/22/2026 2:20:23 PM 
+auto_calibrate.mjs       12/21/2026 7:15:23 PM 
+auto_censor.mjs          12/24/2026 9:39:44 AM 
+clipper.mjs              12/22/2026 8:58:13 AM 
+comment_bot.mjs          12/20/2026 9:36:09 PM 
+fbpro-clipper.backup.mjs 12/22/2026 8:24:00 PM 
+fbpro-clipper.mjs        12/24/2026 9:43:01 AM 
+moment_selector.mjs      12/21/2026 10:47:01 AM
+resend.mjs               12/14/2026 10:18:32 PM
+
+
+
+=== TEST STT ===
+[0.00-26.00] nsp=0.03 lp=-0.48 |  Udah, jumpscare-nya! Kenapa sih horor bule jumpscare-nya berkualitas semua, gitu?
+[30.00-35.00] nsp=0.06 lp=-0.36 |  Oh, s**t.
+[39.00-43.00] nsp=0.06 lp=-0.36 |  Oh, s**t. Kepalanya gede banget. Oh, s**t.
+[43.00-47.00] nsp=0.06 lp=-0.36 |  Berarti ruang cahaya tadi ada fotonya kata Fikri. Bener, kayak kita cari ruang cahaya.
+[49.00-50.00] nsp=0.06 lp=-0.36 |  Ya, cari, cari, cari.
+[50.00-53.00] nsp=0.00 lp=-0.04 |  Windah Basudara, cuy, anjir, gila, mampus, horor bule.
+[53.00-57.00] nsp=0.00 lp=-0.04 |  WINDAH BASUDARA, cuy, anjir, gila, mampus, horor bule.
+[57.00-63.00] nsp=0.00 lp=-0.04 |  WINDAH BASUDARA, cuy, anjir, gila, mampus, horor bule.

@@ -1,0 +1,16 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "layout_mode": "split_facecam",
+  "recommended_layout": "split",
+  "has_facecam": true,
+  "facecam_position": "bottom-left",
+  "facecam": {
+    "x": 0,
+    "y": 0.757,
+    "w": 0.244,
+    "h": 0.243
+  },
+  "confidence": 0.95,
+  "reason": "Webcam menampilkan sudut ruangan di pojok kiri bawah secara konsisten di semua frame.",
+  "sample_range": "0.0s-47.1s"
+}

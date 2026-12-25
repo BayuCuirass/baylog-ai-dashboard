@@ -9,7 +9,7 @@ import {
   Play, Pause, RotateCcw, Download, Copy, Check,
   Smartphone, Monitor, Volume2, Wand2, Loader2,
   History, Trash2, Eye, EyeOff, Sparkles,
-  BookOpen, ShieldCheck, KeyRound, Palette, AlertTriangle
+  BookOpen, ShieldCheck, KeyRound, Palette
 } from "lucide-react"
 
 const EDU_PRESETS = [
@@ -137,7 +137,6 @@ export default function StudioPage() {
   const [hfToken, setHfToken] = useState("");
   const [pollinationsKey, setPollinationsKey] = useState("");
   const [showKeyPanel, setShowKeyPanel] = useState(false);
-  const [visualFallbackNotice, setVisualFallbackNotice] = useState(false);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<ScriptResult | null>(null);
@@ -241,7 +240,6 @@ export default function StudioPage() {
     }
 
     setIsGenerating(true);
-    setVisualFallbackNotice(false);
     handleStopPlayback();
 
     try {
@@ -281,13 +279,6 @@ export default function StudioPage() {
         setMediaLayerA(firstUrl);
         setMediaLayerB(firstUrl);
         setActiveLayer('A');
-
-        // Cek header apakah gambar AI murni atau fallback karena belum ada HF_TOKEN
-        fetch(firstUrl).then((r) => {
-          if (r.headers.get('x-visual-source') === 'pexels_topic_fallback') {
-            setVisualFallbackNotice(true);
-          }
-        }).catch(() => {});
       }
 
       await handleAutoGenerateAudio(data.full_script, data);
@@ -842,17 +833,6 @@ export default function StudioPage() {
           <Card className="bg-slate-900/80 border-slate-800 shadow-xl overflow-hidden">
             <CardContent className="p-5 flex flex-col items-center">
 
-              {visualFallbackNotice && !hfToken && !pollinationsKey && (
-                <div
-                  onClick={() => setShowKeyPanel(true)}
-                  className="w-full max-w-[540px] mb-3 p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-[11px] text-amber-200 flex items-center gap-2 cursor-pointer hover:bg-amber-900/50"
-                >
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>
-                    Server Pollinations gratis sedang kena limit IP 45 detik, jadi sebagian gambar pakai fallback foto. <strong>Klik di sini untuk pasang HF_TOKEN gratis</strong> agar 8/8 gambar 100% Kartun AI!
-                  </span>
-                </div>
-              )}
 
               {/* PLAYER AREA */}
               <div
