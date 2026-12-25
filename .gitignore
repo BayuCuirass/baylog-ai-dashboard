@@ -39,7 +39,20 @@ yarn-error.log*
 # generated autopilot artifacts
 /.cache/
 /.tmp_autopilot/
+/.tmp_clipper/
+/output/
+/clips/
+/tmp/
+/tmp_bocil/
+/scripts/.tmp_*/
+/_tmp*/
 /latest_shorts.mp4
+*.mp4
+*.mp3
+*.wav
+*.m4a
+*.jpg
+*.jpeg
 
 # typescript
 *.tsbuildinfo
